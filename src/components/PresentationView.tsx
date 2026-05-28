@@ -939,7 +939,7 @@ export default function PresentationView({
               </span>
             </div>
             <span className="text-xs font-bold font-mono tracking-tight select-none">
-              Slide {currentSlide + 1}/{totalSlides}
+              {currentSlide + 1}/{totalSlides}
             </span>
           </button>
         </div>
