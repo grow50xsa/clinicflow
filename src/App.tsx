@@ -1,0 +1,187 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import PresentationView from './components/PresentationView';
+import CrmDashboardView from './components/CrmDashboardView';
+import { 
+  getInitialPatientsForClinic,
+  getInitialPostsForClinic,
+  getInitialTriggersForClinic,
+  getInitialLeadsForClinic,
+  getInitialAppointmentsForClinic
+} from './data/mockData';
+import { PatientCRM, ScheduledPost, MarketingTrigger, ClinicWaitlistLead, Appointment } from './types';
+
+export default function App() {
+  // Navigation mode: 'presentation' or 'demo'
+  const [viewMode, setViewMode] = useState<'presentation' | 'demo'>('presentation');
+
+  // Active Clinic state
+  const [activeClinic, setActiveClinic] = useState<string>(() => {
+    try {
+      return localStorage.getItem('cf_active_clinic') || 'riyadh_dental';
+    } catch (e) {
+      return 'riyadh_dental';
+    }
+  });
+
+  // Theme state: 'light' or 'dark'
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const stored = localStorage.getItem('cf_theme');
+      return (stored as 'light' | 'dark') || 'dark';
+    } catch (e) {
+      return 'dark';
+    }
+  });
+
+  // Sync theme with localStorage & document root classes
+  useEffect(() => {
+    try {
+      localStorage.setItem('cf_theme', theme);
+    } catch (e) {}
+    
+    const root = window.document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('theme-light');
+      root.style.backgroundColor = '#0f172a';
+    } else {
+      root.classList.add('theme-light');
+      root.classList.remove('dark');
+      root.style.backgroundColor = '#f8fafc';
+    }
+  }, [theme]);
+
+  // Sync active clinic with localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('cf_active_clinic', activeClinic);
+    } catch (e) {}
+  }, [activeClinic]);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  // Unified global CRM state backed by localStorage
+  const [patients, setPatients] = useState<PatientCRM[]>([]);
+  const [scheduledPosts, setScheduledPosts] = useState<ScheduledPost[]>([]);
+  const [triggers, setTriggers] = useState<MarketingTrigger[]>([]);
+  const [waitlistLeads, setWaitlistLeads] = useState<ClinicWaitlistLead[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+
+  // Hydrate from localStorage when activeClinic changes
+  useEffect(() => {
+    try {
+      const storedPatients = localStorage.getItem(`cf_patients_${activeClinic}`);
+      const storedPosts = localStorage.getItem(`cf_posts_${activeClinic}`);
+      const storedTriggers = localStorage.getItem(`cf_triggers_${activeClinic}`);
+      const storedLeads = localStorage.getItem(`cf_leads_${activeClinic}`);
+      const storedAppts = localStorage.getItem(`cf_appointments_${activeClinic}`);
+
+      if (storedPatients) setPatients(JSON.parse(storedPatients));
+      else setPatients(getInitialPatientsForClinic(activeClinic));
+
+      if (storedPosts) setScheduledPosts(JSON.parse(storedPosts));
+      else setScheduledPosts(getInitialPostsForClinic(activeClinic));
+
+      if (storedTriggers) setTriggers(JSON.parse(storedTriggers));
+      else setTriggers(getInitialTriggersForClinic(activeClinic));
+
+      if (storedLeads) setWaitlistLeads(JSON.parse(storedLeads));
+      else setWaitlistLeads(getInitialLeadsForClinic(activeClinic));
+
+      if (storedAppts) setAppointments(JSON.parse(storedAppts));
+      else setAppointments(getInitialAppointmentsForClinic(activeClinic));
+    } catch (e) {
+      console.error('Error reading localStorage config, defaulting to standard dataset.', e);
+      setPatients(getInitialPatientsForClinic(activeClinic));
+      setScheduledPosts(getInitialPostsForClinic(activeClinic));
+      setTriggers(getInitialTriggersForClinic(activeClinic));
+      setWaitlistLeads(getInitialLeadsForClinic(activeClinic));
+      setAppointments(getInitialAppointmentsForClinic(activeClinic));
+    }
+  }, [activeClinic]);
+
+  // Save changes to localStorage automatically to support persistent demo logic
+  useEffect(() => {
+    if (patients.length > 0) {
+      localStorage.setItem(`cf_patients_${activeClinic}`, JSON.stringify(patients));
+    }
+  }, [patients, activeClinic]);
+
+  useEffect(() => {
+    if (scheduledPosts.length > 0) {
+      localStorage.setItem(`cf_posts_${activeClinic}`, JSON.stringify(scheduledPosts));
+    }
+  }, [scheduledPosts, activeClinic]);
+
+  useEffect(() => {
+    if (triggers.length > 0) {
+      localStorage.setItem(`cf_triggers_${activeClinic}`, JSON.stringify(triggers));
+    }
+  }, [triggers, activeClinic]);
+
+  useEffect(() => {
+    if (waitlistLeads.length > 0) {
+      localStorage.setItem(`cf_leads_${activeClinic}`, JSON.stringify(waitlistLeads));
+    }
+  }, [waitlistLeads, activeClinic]);
+
+  useEffect(() => {
+    if (appointments.length > 0) {
+      localStorage.setItem(`cf_appointments_${activeClinic}`, JSON.stringify(appointments));
+    }
+  }, [appointments, activeClinic]);
+
+  // Hook up callback the pitch waitlist lead capture form
+  const handleAddWaitlistLead = (newLead: Omit<ClinicWaitlistLead, 'id' | 'submittedAt' | 'status'>) => {
+    const freshLeadItem: ClinicWaitlistLead = {
+      ...newLead,
+      id: 'lead_captured_' + Date.now(),
+      submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      status: 'New'
+    };
+
+    setWaitlistLeads(prev => [freshLeadItem, ...prev]);
+
+    // Push simulated lead activity alert to the console logs as well as CRM
+    console.log(`New Saudi Lead Registered: ${freshLeadItem.clinicName}. Contact: ${freshLeadItem.contactName}`);
+  };
+
+  return (
+    <div className={`min-h-screen flex flex-col transition-all duration-205 theme-${theme} ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+      {viewMode === 'presentation' ? (
+        <PresentationView 
+          onEnterDemo={() => setViewMode('demo')} 
+          onAddWaitlistLead={handleAddWaitlistLead}
+          registeredLeadsCount={waitlistLeads.length}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
+      ) : (
+        <CrmDashboardView 
+          patients={patients}
+          scheduledPosts={scheduledPosts}
+          triggers={triggers}
+          waitlistLeads={waitlistLeads}
+          appointments={appointments}
+          setPatients={setPatients}
+          setScheduledPosts={setScheduledPosts}
+          setTriggers={setTriggers}
+          setWaitlistLeads={setWaitlistLeads}
+          setAppointments={setAppointments}
+          onExitDemo={() => setViewMode('presentation')}
+          theme={theme}
+          toggleTheme={toggleTheme}
+          activeClinic={activeClinic}
+          setActiveClinic={setActiveClinic}
+        />
+      )}
+    </div>
+  );
+}

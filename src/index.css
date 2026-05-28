@@ -1,0 +1,490 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;550&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    background-color: #080d1a; /* Elegant clinical deep dark space base */
+    color: #f1f5f9; /* Slate 100 default clinical text */
+    font-family: var(--font-sans);
+    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+/* Custom scrollbar for clinical serenity aesthetics */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(8, 13, 26, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(13, 148, 136, 0.35); /* Elegant clinical teal thumb */
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 148, 136, 0.6);
+}
+
+/* Dynamic Light Mode overrides - Serene Ice-Blue Clinic theme */
+.theme-light {
+  background-color: #f4f7fa !important;
+  color: #0f172a !important;
+
+  /* Tailwind CSS v4 Variable Overrides for Light Mode Contrast */
+  --color-emerald-400: #0f766e; /* Deep Teal */
+  --color-emerald-300: #0f766e;
+  --color-teal-400: #0d9488;
+  --color-teal-300: #0284c7; /* Sapphire Blue for nice gradient text */
+  --color-teal-500: #0d9488;
+  --color-cyan-400: #0284c7; /* Precision Sapphire */
+  --color-sky-400: #0284c7;
+  
+  --color-rose-400: #be123c; /* Rose-700 for warnings */
+  --color-amber-400: #b45309; /* Amber-700 */
+  --color-orange-400: #c2410c; /* Orange-700 */
+  --color-yellow-400: #a16207; /* Yellow-700 */
+}
+
+/* Presentation Light Theme overrides */
+.theme-light #presentation-root {
+  background-color: #f4f7fa !important;
+  color: #0f172a !important;
+}
+
+/* Alternating Section Backgrounds in Light Theme */
+.theme-light #slide-sec-0,
+.theme-light #slide-sec-2,
+.theme-light #slide-sec-4,
+.theme-light #slide-sec-6,
+.theme-light #slide-sec-8 {
+  background-color: #f4f7fa !important;
+}
+
+.theme-light #slide-sec-1,
+.theme-light #slide-sec-3,
+.theme-light #slide-sec-5,
+.theme-light #slide-sec-7,
+.theme-light #slide-sec-9,
+.theme-light #waitlist-section {
+  background-color: #ffffff !important;
+}
+
+/* Card Backgrounds on Gray Sections (Slide 0, 2, 4, 6, 8) -> White */
+.theme-light #slide-sec-0 .bg-slate-900\/40,
+.theme-light #slide-sec-2 .bg-slate-900\/40,
+.theme-light #slide-sec-4 .bg-slate-900\/40,
+.theme-light #slide-sec-4 .bg-slate-900\/45,
+.theme-light #slide-sec-6 .bg-slate-900\/40,
+.theme-light #slide-sec-8 .bg-slate-900\/40 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Card Backgrounds on White Sections (Slide 1, 3, 5, 7, 9, 11) -> Soft Ice-Blue/Gray */
+.theme-light #slide-sec-1 .bg-slate-900\/60,
+.theme-light #slide-sec-1 .bg-slate-900\/70,
+.theme-light #slide-sec-3 .bg-slate-900\/30,
+.theme-light #slide-sec-3 .bg-slate-900\/40,
+.theme-light #slide-sec-5 .bg-slate-900\/40,
+.theme-light #slide-sec-7 .bg-slate-900\/40,
+.theme-light #slide-sec-9 .bg-slate-900\/40,
+.theme-light #waitlist-section .bg-slate-900\/60,
+.theme-light #waitlist-section .bg-slate-900 {
+  background-color: #f4f7fa !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Global Text color mappings in light theme */
+.theme-light .text-white,
+.theme-light .text-slate-100,
+.theme-light .text-slate-200 {
+  color: #0f172a !important;
+}
+
+.theme-light .text-slate-350,
+.theme-light .text-slate-300,
+.theme-light .text-slate-400 {
+  color: #475569 !important;
+}
+
+.theme-light .text-slate-500 {
+  color: #475569 !important;
+}
+
+.theme-light .border-slate-850,
+.theme-light .border-slate-800,
+.theme-light .border-slate-900 {
+  border-color: #cbd5e1 !important;
+}
+
+.theme-light h1,
+.theme-light h2,
+.theme-light h3,
+.theme-light h4 {
+  color: #080d1a !important;
+}
+
+/* Background utilities overrides */
+.theme-light .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.theme-light .bg-emerald-500\/10,
+.theme-light .bg-teal-500\/10,
+.theme-light .bg-emerald-500\/20,
+.theme-light .bg-teal-500\/20 {
+  background-color: rgba(13, 148, 136, 0.08) !important;
+  border-color: rgba(13, 148, 136, 0.25) !important;
+}
+
+/* CRM Dashboard Light Theme overrides - Rebrand Indigo to Teal/Sapphire */
+.theme-light #crm-layout-root,
+.theme-light #crm-layout-root .bg-slate-50,
+.theme-light #crm-layout-root .bg-slate-50\/50,
+.theme-light #crm-layout-root .bg-slate-100 {
+  background-color: #f0f4f8 !important; /* Medical Serene Ice-Blue */
+  color: #0f172a !important;
+}
+
+.theme-light #crm-layout-root main {
+  background-color: #f4f7fa !important;
+}
+
+.theme-light #crm-layout-root .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 20px -2px rgba(13, 148, 136, 0.04), 0 2px 8px -1px rgba(13, 148, 136, 0.02) !important;
+}
+
+.theme-light #crm-layout-root .border-slate-200,
+.theme-light #crm-layout-root .border-slate-200\/65,
+.theme-light #crm-layout-root .border-slate-150\/60,
+.theme-light #crm-layout-root .border-slate-100 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Global inputs, selects, and textareas in Light Mode */
+.theme-light select,
+.theme-light input,
+.theme-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.theme-light select:focus,
+.theme-light input:focus,
+.theme-light textarea:focus {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1) !important;
+}
+
+.theme-light #crm-layout-root .text-slate-900,
+.theme-light #crm-layout-root .text-slate-950,
+.theme-light #crm-layout-root .text-slate-800,
+.theme-light #crm-layout-root .text-slate-850 {
+  color: #0f172a !important;
+}
+
+.theme-light #crm-layout-root .text-slate-500,
+.theme-light #crm-layout-root .text-slate-600,
+.theme-light #crm-layout-root .text-slate-650 {
+  color: #475569 !important;
+}
+
+.theme-light #crm-layout-root .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.theme-light #crm-layout-root .bg-slate-800 .text-white {
+  color: #0f172a !important;
+}
+
+.theme-light #crm-layout-root .shadow-sm {
+  box-shadow: 0 1px 3px 0 rgba(13, 148, 136, 0.03), 0 1px 2px 0 rgba(13, 148, 136, 0.02) !important;
+}
+
+.theme-light #crm-layout-root .bg-indigo-50\/40,
+.theme-light #crm-layout-root .bg-indigo-50 {
+  background-color: #e6f4f2 !important; /* Soft Teal tint */
+  color: #0d9488 !important;
+}
+
+.theme-light #crm-layout-root .border-indigo-100 {
+  border-color: #bbf7f0 !important;
+}
+
+/* Dynamic Dark Mode overrides - Premium High-Tech Slate Glass */
+.theme-dark {
+  background-color: #080d1a !important;
+  color: #f1f5f9 !important;
+}
+
+.theme-dark #crm-layout-root {
+  background-color: #070c18 !important;
+  color: #f1f5f9 !important;
+}
+
+.theme-dark #crm-layout-root main {
+  background-color: #0b1329 !important; /* Deep Navy/Slate Clinical base */
+}
+
+.theme-dark #crm-layout-root .bg-white {
+  background-color: rgba(22, 33, 54, 0.45) !important; /* Translucent Slate Glass */
+  backdrop-filter: blur(12px);
+  color: #f1f5f9 !important;
+  border-color: rgba(13, 148, 136, 0.08) !important; /* Subtle Teal Glowing Border */
+  box-shadow: 0 10px 30px -15px rgba(8, 13, 26, 0.5), 0 0 0 1px rgba(13, 148, 136, 0.05) !important;
+}
+
+.theme-dark #crm-layout-root .border-slate-200,
+.theme-dark #crm-layout-root .border-slate-200\/65,
+.theme-dark #crm-layout-root .border-slate-150,
+.theme-dark #crm-layout-root .border-slate-150\/60,
+.theme-dark #crm-layout-root .border-slate-100 {
+  border-color: rgba(148, 163, 184, 0.08) !important;
+}
+
+/* Global inputs, selects, and textareas in Dark Mode */
+.theme-dark select,
+.theme-dark input,
+.theme-dark textarea {
+  background-color: rgba(11, 19, 41, 0.65) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.15) !important;
+}
+
+.theme-dark select:focus,
+.theme-dark input:focus,
+.theme-dark textarea:focus {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
+}
+
+.theme-dark #crm-layout-root .text-slate-900,
+.theme-dark #crm-layout-root .text-slate-950,
+.theme-dark #crm-layout-root .text-slate-800,
+.theme-dark #crm-layout-root .text-slate-850 {
+  color: #f1f5f9 !important;
+}
+
+.theme-dark #crm-layout-root .text-slate-500,
+.theme-dark #crm-layout-root .text-slate-600,
+.theme-dark #crm-layout-root .text-slate-650 {
+  color: #94a3b8 !important;
+}
+
+.theme-dark #crm-layout-root .bg-slate-50,
+.theme-dark #crm-layout-root .bg-slate-50\/75,
+.theme-dark #crm-layout-root .bg-slate-50\/50,
+.theme-dark #crm-layout-root .bg-slate-150\/60,
+.theme-dark #crm-layout-root .bg-slate-100 {
+  background-color: rgba(22, 33, 54, 0.35) !important;
+  color: #f1f5f9 !important;
+}
+
+.theme-dark .bg-slate-50\/75 {
+  background-color: rgba(11, 19, 41, 0.5) !important;
+  color: #f1f5f9 !important;
+}
+
+.theme-dark #crm-layout-root .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.theme-dark #crm-layout-root .bg-slate-100 {
+  background-color: rgba(22, 33, 54, 0.5) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Absolute High-Contrast Sidebar Overrides (Dark clinical nav in both modes) */
+#crm-layout-root nav.bg-slate-900 {
+  background-color: #070c18 !important; /* Deep clinical navy */
+  border-color: #111a2e !important;
+  color: #e2e8f0 !important;
+
+  /* Force bright colors inside the dark navigation bar */
+  --color-emerald-400: #34d399 !important;
+  --color-emerald-300: #6ee7b7 !important;
+  --color-teal-400: #2dd4bf !important;
+  --color-teal-300: #5eead4 !important;
+  --color-teal-500: #14b8a6 !important;
+}
+
+/* Sidebar Section Headers (e.g. CLINIC WORKFLOWS) */
+#crm-layout-root nav.bg-slate-900 span.text-slate-500 {
+  color: #94a3b8 !important; /* High contrast light slate-blue */
+  font-weight: 700 !important;
+  font-size: 10px !important;
+}
+
+/* Inactive Sidebar Buttons */
+#crm-layout-root nav.bg-slate-900 button.text-slate-400 {
+  color: #cbd5e1 !important; /* Crisp readable light gray */
+}
+#crm-layout-root nav.bg-slate-900 button.text-slate-400:hover {
+  color: #ffffff !important;
+  background-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+/* Active Sidebar Button (Solid Teal background) */
+#crm-layout-root nav.bg-slate-900 button.bg-teal-600 {
+  background-color: #0d9488 !important; /* Solid brand teal */
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+#crm-layout-root nav.bg-slate-900 button.bg-teal-600:hover {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+/* Self-Intake special indicator chip */
+#crm-layout-root nav.bg-slate-900 button.text-slate-400 svg.text-emerald-400 {
+  color: #34d399 !important;
+}
+
+/* Sidebar Notification Circles */
+#crm-layout-root nav.bg-slate-900 span.bg-slate-800 {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  color: #e2e8f0 !important;
+}
+#crm-layout-root nav.bg-slate-900 button.bg-teal-600 span.bg-teal-700 {
+  background-color: rgba(15, 118, 110, 0.8) !important;
+  color: #ffffff !important;
+}
+
+/* Sidebar Quick Info box compliance seal */
+#crm-layout-root nav.bg-slate-900 .bg-slate-800 {
+  background-color: rgba(22, 33, 54, 0.6) !important;
+  border-color: rgba(13, 148, 136, 0.15) !important;
+}
+#crm-layout-root nav.bg-slate-900 .bg-slate-800 .text-white {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+#crm-layout-root nav.bg-slate-900 .bg-slate-800 p.text-slate-400 {
+  color: #cbd5e1 !important;
+}
+#crm-layout-root nav.bg-slate-900 .bg-slate-800 svg.text-teal-400 {
+  color: #2dd4bf !important;
+}
+
+/* Header exit button contrast adjustment */
+.theme-light header button.bg-slate-100 {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+.theme-light header button.bg-slate-100:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Glassmorphism styling utilities */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(13, 148, 136, 0.08);
+}
+.theme-dark .glass-panel {
+  background: rgba(22, 33, 54, 0.45);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(13, 148, 136, 0.08);
+}
+
+/* Custom Contrast & Premium Theme Adjustments */
+
+/* 1. Light Mode Contrast Adjustments */
+.theme-light a.bg-slate-900,
+.theme-light button.bg-slate-900,
+.theme-light .bg-slate-900:not(nav),
+.theme-light a.bg-slate-900 *,
+.theme-light button.bg-slate-900 *,
+.theme-light .bg-slate-900:not(nav) * {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
+}
+
+.theme-light a.bg-slate-900:hover,
+.theme-light button.bg-slate-900:hover,
+.theme-light .bg-slate-900:not(nav):hover,
+.theme-light a.bg-slate-900:hover *,
+.theme-light button.bg-slate-900:hover *,
+.theme-light .bg-slate-900:not(nav):hover * {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #1e293b !important;
+}
+
+.theme-light button.bg-teal-600,
+.theme-light button.bg-teal-700,
+.theme-light button.bg-emerald-600,
+.theme-light button.bg-emerald-700,
+.theme-light a.bg-teal-600,
+.theme-light a.bg-teal-700,
+.theme-light a.bg-emerald-600,
+.theme-light a.bg-emerald-700,
+.theme-light button.bg-teal-600 *,
+.theme-light button.bg-teal-700 *,
+.theme-light button.bg-emerald-600 *,
+.theme-light button.bg-emerald-700 * {
+  color: #ffffff !important;
+}
+
+/* Patient Intake Form dark header banner text contrast in light mode */
+.theme-light .bg-gradient-to-r.from-teal-800.to-emerald-900,
+.theme-light .bg-gradient-to-r.from-teal-800.to-emerald-900 * {
+  color: #ffffff !important;
+}
+
+/* Waitlist capture form inactive channel button in light mode */
+.theme-light button.bg-slate-950,
+.theme-light a.bg-slate-950 {
+  background-color: #ffffff !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+.theme-light button.bg-slate-950:hover,
+.theme-light a.bg-slate-950:hover {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* 2. Dark Mode Contrast & Glow Adjustments */
+.theme-dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+.theme-dark .bg-teal-50 {
+  background-color: rgba(13, 148, 136, 0.15) !important;
+  border-color: rgba(13, 148, 136, 0.35) !important;
+}
+.theme-dark .text-emerald-900,
+.theme-dark .text-emerald-700,
+.theme-dark .text-emerald-600 {
+  color: #34d399 !important;
+}
+.theme-dark .text-teal-900,
+.theme-dark .text-teal-700,
+.theme-dark .text-teal-600 {
+  color: #2dd4bf !important;
+}
+.theme-dark .border-teal-100,
+.theme-dark .border-emerald-150,
+.theme-dark .border-emerald-300 {
+  border-color: rgba(13, 148, 136, 0.3) !important;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ClinicFlow",
+  "description": "A comprehensive growth OS and CRM for dental and medical clinics in Saudi Arabia, featuring automated patient scheduling, intake forms, social interaction tracking, and marketing tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
