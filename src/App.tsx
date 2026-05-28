@@ -17,7 +17,20 @@ import { PatientCRM, ScheduledPost, MarketingTrigger, ClinicWaitlistLead, Appoin
 
 export default function App() {
   // Navigation mode: 'presentation' or 'demo'
-  const [viewMode, setViewMode] = useState<'presentation' | 'demo'>('presentation');
+  const getInitialViewMode = (): 'presentation' | 'demo' => {
+    if (typeof window === 'undefined') return 'presentation';
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === 'waitlist' ? 'demo' : 'presentation';
+  };
+
+  const hasHiddenAdminAccess = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === 'waitlist';
+  };
+
+  const [viewMode, setViewMode] = useState<'presentation' | 'demo'>(getInitialViewMode);
+  const [hiddenAdminAccess] = useState<boolean>(hasHiddenAdminAccess);
 
   // Active Clinic state
   const [activeClinic, setActiveClinic] = useState<string>(() => {
@@ -180,6 +193,8 @@ export default function App() {
           toggleTheme={toggleTheme}
           activeClinic={activeClinic}
           setActiveClinic={setActiveClinic}
+          hiddenAdminAccess={hiddenAdminAccess}
+          initialTab={hiddenAdminAccess ? 'waitlist' : 'analytics'}
         />
       )}
     </div>

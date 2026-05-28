@@ -33,6 +33,8 @@ interface CrmDashboardViewProps {
   toggleTheme?: () => void;
   activeClinic: string;
   setActiveClinic: (clinicId: string) => void;
+  hiddenAdminAccess?: boolean;
+  initialTab?: 'analytics' | 'patients' | 'posts' | 'triggers' | 'waitlist' | 'intake';
 }
 
 export default function CrmDashboardView({
@@ -50,11 +52,13 @@ export default function CrmDashboardView({
   theme = 'dark',
   toggleTheme,
   activeClinic,
-  setActiveClinic
+  setActiveClinic,
+  hiddenAdminAccess = false,
+  initialTab = 'analytics'
 }: CrmDashboardViewProps) {
   
   // Navigation
-  const [activeTab, setActiveTab] = useState<'analytics' | 'patients' | 'posts' | 'triggers' | 'waitlist' | 'intake'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'patients' | 'posts' | 'triggers' | 'waitlist' | 'intake'>(initialTab);
 
   // Search & Filter state
   const [patientSearch, setPatientSearch] = useState('');
@@ -504,7 +508,7 @@ export default function CrmDashboardView({
               onClick={onExitDemo}
               className="text-xl font-bold font-display text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-sky-600 hover:opacity-80 transition-opacity cursor-pointer text-left"
             >
-              ClinicFlow <span className="text-slate-850 text-sm font-medium">B2B Clinic OS</span>
+              ClinicFlow <span className="text-slate-900 text-sm font-medium">B2B Clinic OS</span>
             </button>
             <span className="text-[11px] font-mono px-2 py-0.5 bg-teal-50 text-teal-700 rounded-md border border-teal-100 font-semibold">
               DEMO INTERACTIVE WORKSPACE
@@ -519,7 +523,7 @@ export default function CrmDashboardView({
                 title={theme === 'dark' ? "Switch to Light Theme" : "Switch to Dark Theme"}
                 className={`p-2 rounded-lg border transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold ${
                   theme === 'dark' 
-                    ? 'bg-slate-800 border-slate-705 text-slate-200 hover:bg-slate-700 hover:text-white' 
+                    ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 hover:text-white' 
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-teal-600'
                 }`}
               >
@@ -551,7 +555,7 @@ export default function CrmDashboardView({
             </select>
             <button
               onClick={onExitDemo}
-              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-255 text-slate-700 border border-slate-200 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
             >
               ← Back to Slide Deck
             </button>
@@ -662,30 +666,32 @@ export default function CrmDashboardView({
             </button>
           </div>
 
-          <div className="space-y-1.5 mt-auto border-t border-slate-800 pt-5">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block px-2.5 mb-1">Waitlist Leads Captured</span>
-            <button
-              onClick={() => setActiveTab('waitlist')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-medium tracking-wide transition-all cursor-pointer ${
-                activeTab === 'waitlist' 
-                  ? 'bg-teal-600 text-white font-bold' 
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <Clipboard className="w-4 h-4" />
-                B2B Waitlist Admin
-              </span>
-              <span className={`px-1.5 py-0.5 text-[8.5px] font-mono rounded font-bold ${
-                activeTab === 'waitlist' ? 'bg-teal-700 text-white' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {waitlistLeads.length}
-              </span>
-            </button>
-          </div>
+          {hiddenAdminAccess && (
+            <div className="space-y-1.5 mt-auto border-t border-slate-800 pt-5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block px-2.5 mb-1">Waitlist Leads Captured</span>
+              <button
+                onClick={() => setActiveTab('waitlist')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-medium tracking-wide transition-all cursor-pointer ${
+                  activeTab === 'waitlist' 
+                    ? 'bg-teal-600 text-white font-bold' 
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Clipboard className="w-4 h-4" />
+                  B2B Waitlist Admin
+                </span>
+                <span className={`px-1.5 py-0.5 text-[8.5px] font-mono rounded font-bold ${
+                  activeTab === 'waitlist' ? 'bg-teal-700 text-white' : 'bg-slate-800 text-slate-400'
+                }`}>
+                  {waitlistLeads.length}
+                </span>
+              </button>
+            </div>
+          )}
 
           {/* Quick Info Box */}
-          <div className="p-4 bg-slate-800 rounded-2xl border border-slate-750 text-[11px] text-slate-350 space-y-1">
+          <div className="p-4 bg-slate-800 rounded-2xl border border-slate-700 text-[11px] text-slate-350 space-y-1">
             <div className="font-semibold text-white flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
               Saudi PDPL Compliant
@@ -770,7 +776,7 @@ export default function CrmDashboardView({
                         <div className="flex items-center gap-3">
                           <div className="text-[11px] font-mono font-bold text-slate-400">#{idx+1}</div>
                           <div>
-                            <div className="text-xs font-bold text-slate-850">{p.demographics.name}</div>
+                            <div className="text-xs font-bold text-slate-900">{p.demographics.name}</div>
                             <div className="text-[9px] text-slate-500">Fav: {p.favoriteServices[0]}</div>
                           </div>
                         </div>
@@ -918,7 +924,7 @@ export default function CrmDashboardView({
                       {/* Demographics Profile Segment (Editable) */}
                       {isEditingInfo ? (
                         <form onSubmit={handleSaveDemographics} className="space-y-4 p-5 bg-teal-50/40 border border-teal-100 rounded-2xl animate-fade-in text-xs">
-                          <h4 className="text-sm font-bold text-slate-850 font-display">Edit Patient Profile details (360 File)</h4>
+                          <h4 className="text-sm font-bold text-slate-900 font-display">Edit Patient Profile details (360 File)</h4>
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -1697,7 +1703,7 @@ export default function CrmDashboardView({
                   value={newPatient.favoriteService}
                   onChange={(e) => setNewPatient({ ...newPatient, favoriteService: e.target.value })}
                   placeholder="e.g. Veneers Check"
-                  className="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-slate-850 focus:outline-none text-xs"
+                  className="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-slate-900 focus:outline-none text-xs"
                 />
               </div>
 
@@ -1796,7 +1802,7 @@ export default function CrmDashboardView({
                   value={newPost.captionAr}
                   onChange={(e) => setNewPost({ ...newPost, captionAr: e.target.value })}
                   placeholder="ابتسامتك هوليوود جاهزة؟ احجز استشارتك المجانية اليوم للفينيرز..."
-                  className="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-slate-850 focus:outline-none text-xs leading-relaxed text-right"
+                  className="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-slate-900 focus:outline-none text-xs leading-relaxed text-right"
                   style={{ direction: 'rtl' }}
                 />
               </div>

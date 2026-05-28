@@ -33,6 +33,21 @@ export default function PresentationView({
   const [isControlsMinimized, setIsControlsMinimized] = useState(true);
   const totalSlides = 10;
 
+  const sectionReveal = {
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: 'easeOut' } }
+  };
+
+  const fadeInUp = {
+    hidden: { opacity: 0, y: 22 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' } }
+  };
+
+  const staggerContainer = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.12, delayChildren: 0.08 } }
+  };
+
   const slidesInfo = [
     { id: 0, title: "Saudi CRM Opportunity" }, 
     { id: 1, title: "The Leakage Pain Point" },
@@ -264,25 +279,31 @@ export default function PresentationView({
 
       {/* Hero Section Container */}
       {(presentationMode === 'scroll' || currentSlide === 0) && (
-        <section id="slide-sec-0" className="relative overflow-hidden py-24 md:py-32 border-b border-slate-900 bg-[linear-gradient(to_bottom,rgba(16,185,129,0.03),transparent)]">
+        <motion.section
+          id="slide-sec-0"
+          variants={sectionReveal}
+          initial="hidden"
+          animate="visible"
+          className="relative overflow-hidden py-24 md:py-32 border-b border-slate-900 bg-[linear-gradient(to_bottom,rgba(16,185,129,0.03),transparent)]"
+        >
         {/* Glow Effects */}
         <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-80 h-80 bg-teal-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 rounded-full mb-8 font-mono">
+        <motion.div className="max-w-4xl mx-auto px-4 text-center relative z-10" variants={staggerContainer}>
+          <motion.span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 rounded-full mb-8 font-mono" variants={fadeInUp}>
             <Sparkles className="w-3.5 h-3.5" /> Pre-Seed Investment Opportunity
-          </span>
+          </motion.span>
           
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 font-display leading-[1.12]">
+          <motion.h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 font-display leading-[1.12]" variants={fadeInUp}>
             Saudi clinics waste <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">60% of their leads</span> before they ever book.
-          </h1>
+          </motion.h1>
           
-          <p className="text-lg sm:text-xl text-slate-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+          <motion.p className="text-lg sm:text-xl text-slate-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed" variants={fadeInUp}>
             We turn ad clicks into booked appointments — automatically, in conversational Arabic & Saudi dialects on WhatsApp. Built PDPL-native for the Kingdom of Saudi Arabia.
-          </p>
+          </motion.p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+          <motion.div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" variants={fadeInUp}>
             <button
               onClick={onEnterDemo}
               className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition-all shadow-lg hover:shadow-emerald-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
@@ -297,10 +318,10 @@ export default function PresentationView({
             >
               Secure Clinic Priority Slot
             </a>
-          </div>
+          </motion.div>
 
           {/* Quick Traction Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-slate-900">
+          <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-slate-900" variants={fadeInUp}>
             <div className="p-6 bg-slate-900/40 rounded-2xl border border-slate-900 text-center">
               <div className="text-3xl font-extrabold text-white font-display">3 Months</div>
               <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">To First Paying Clinic</div>
@@ -313,27 +334,34 @@ export default function PresentationView({
               <div className="text-3xl font-extrabold text-white font-display">100%</div>
               <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">IP & Source Code ownership</div>
             </div>
-          </div>
-        </div>
-      </section>
+          </motion.div>
+        </motion.div>
+      </motion.section>
       )}
 
       {/* The Problem Section */}
       {(presentationMode === 'scroll' || currentSlide === 1) && (
-        <section id="slide-sec-1" className="py-20 bg-slate-900/30 border-b border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center mb-16">
+        <motion.section
+          id="slide-sec-1"
+          className="py-20 bg-slate-900/30 border-b border-slate-900"
+          variants={sectionReveal}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.25 }}
+        >
+        <motion.div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" variants={staggerContainer}>
+          <motion.div className="max-w-3xl mx-auto text-center mb-16" variants={fadeInUp}>
             <span className="text-xs font-semibold tracking-wider text-rose-400 uppercase bg-rose-500/10 border border-rose-400/20 px-3 py-1 rounded-full font-mono">
               THE PAIN
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold mt-4 mb-6 font-display text-white">
+            <motion.h2 className="text-3xl sm:text-4xl font-extrabold mt-4 mb-6 font-display text-white" variants={fadeInUp}>
               Clinics pay for ads. Then leak the leads.
-            </h2>
-            <p className="text-slate-300 font-light leading-relaxed text-base sm:text-lg">
+            </motion.h2>
+            <motion.p className="text-slate-300 font-light leading-relaxed text-base sm:text-lg" variants={fadeInUp}>
               A typical private specialist clinic in Saudi Arabia spends <span className="text-white font-semibold">SAR 30,000 to SAR 80,000 monthly</span> on Meta, Tiktok, and Snapchat campaigns.
               The leads pour in over weekends and late nights, but operational friction kills them immediately.
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="p-8 bg-slate-900/60 rounded-2xl border border-slate-900 hover:border-slate-800 transition-all">
@@ -383,8 +411,8 @@ export default function PresentationView({
               </p>
             </div>
           </div>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
       )}
 
       {/* Three Forces Convergence */}
