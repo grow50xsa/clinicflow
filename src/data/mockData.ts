@@ -390,7 +390,7 @@ const jeddahDermaLeads: ClinicWaitlistLead[] = [
     practitionersCount: 18,
     adChannels: ['Google Search', 'Meta Ads'],
     submittedAt: '2026-05-28 08:20',
-    status: 'Contacted',
+    status: 'New',
     acquisitionType: 'Marketing'
   }
 ];
@@ -532,7 +532,7 @@ const dammamFamilyLeads: ClinicWaitlistLead[] = [
     practitionersCount: 8,
     adChannels: ['Meta Ads', 'Google Search'],
     submittedAt: '2026-05-28 08:20',
-    status: 'Contacted',
+    status: 'New',
     acquisitionType: 'Marketing'
   }
 ];
