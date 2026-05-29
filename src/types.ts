@@ -75,6 +75,10 @@ export interface ClinicWaitlistLead {
   adChannels: string[];
   submittedAt: string;
   status: 'New' | 'Contacted' | 'Demo Scheduled' | 'Onboarded';
+  // Optional fields for web waitlist capture flow
+  email?: string;
+  phone?: string;
+  accessCount?: number;
 }
 
 export interface Appointment {

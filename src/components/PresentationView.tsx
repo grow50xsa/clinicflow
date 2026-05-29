@@ -15,6 +15,8 @@ import { ClinicWaitlistLead } from '../types';
 interface PresentationViewProps {
   onEnterDemo: () => void;
   onAddWaitlistLead: (lead: Omit<ClinicWaitlistLead, 'id' | 'submittedAt' | 'status'>) => void;
+  onRegisterOrCountEmail: (email: string) => { existing: boolean; lead: ClinicWaitlistLead };
+  onUpdateWaitlistLead: (id: string, updates: Partial<ClinicWaitlistLead>) => void;
   registeredLeadsCount: number;
   theme?: 'light' | 'dark';
   toggleTheme?: () => void;
@@ -23,6 +25,8 @@ interface PresentationViewProps {
 export default function PresentationView({ 
   onEnterDemo, 
   onAddWaitlistLead, 
+  onRegisterOrCountEmail,
+  onUpdateWaitlistLead,
   registeredLeadsCount,
   theme = 'dark',
   toggleTheme
@@ -160,6 +164,52 @@ export default function PresentationView({
   const [adChannels, setAdChannels] = useState<string[]>([]);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [ticketNumber, setTicketNumber] = useState(0);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [foundLead, setFoundLead] = useState<ClinicWaitlistLead | null>(null);
+  const [showDetailsForm, setShowDetailsForm] = useState(false);
+  const [detailName, setDetailName] = useState('');
+  const [detailPhone, setDetailPhone] = useState('');
+  const handleLaunchClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setEmailInput('');
+    setFoundLead(null);
+    setShowDetailsForm(false);
+    setShowEmailModal(true);
+  };
+  const submitEmail = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const email = (emailInput || '').trim();
+    if (!email || !email.includes('@')) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+
+    const res = onRegisterOrCountEmail(email);
+    if (res.existing) {
+      setFoundLead(res.lead);
+      setDetailName(res.lead.contactName || '');
+      setDetailPhone(res.lead.phone || '');
+      setShowDetailsForm(true);
+    } else {
+      // New lead created, close modal and proceed to demo
+      setShowEmailModal(false);
+      onEnterDemo();
+    }
+  };
+
+  const submitDetailsAndEnter = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!foundLead) return;
+    if (!detailName || !detailPhone) {
+      alert('Please provide your name and phone.');
+      return;
+    }
+
+    onUpdateWaitlistLead(foundLead.id, { contactName: detailName, phone: detailPhone, status: 'Contacted' });
+    setShowEmailModal(false);
+    onEnterDemo();
+  };
 
   const channelsList = ['Meta Ads', 'Google Ads', 'TikTok Ads', 'Snapchat Ads', 'SEO & Organic'];
 
@@ -204,6 +254,41 @@ export default function PresentationView({
         ? 'bg-slate-950 text-slate-100 selection:text-slate-950' 
         : 'bg-slate-50 text-slate-900 selection:text-white'
     }`}>
+      {/* Email capture modal for Launch flow */}
+      {showEmailModal && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-md p-6 bg-slate-900 border border-slate-800 rounded-xl">
+            {!showDetailsForm ? (
+              <form onSubmit={submitEmail} className="flex flex-col gap-4">
+                <h3 className="text-xl font-bold">Quick before you try the demo</h3>
+                <p className="text-sm text-slate-400">Enter your email to join the waitlist and launch the interactive demo.</p>
+                <input
+                  autoFocus
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60">Cancel</button>
+                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold">Continue</button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={submitDetailsAndEnter} className="flex flex-col gap-4">
+                <h3 className="text-xl font-bold">Welcome Back!</h3>
+                <p className="text-sm text-slate-400">We found your email. Please confirm your name and phone to complete your waitlist profile.</p>
+                <input value={detailName} onChange={(e) => setDetailName(e.target.value)} placeholder="Your name" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
+                <input value={detailPhone} onChange={(e) => setDetailPhone(e.target.value)} placeholder="Phone (WhatsApp)" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
+                <div className="flex items-center justify-end gap-2">
+                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60">Skip</button>
+                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold">Save & Launch Demo</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
       
       {/* Top Sticky Header */}
       <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-200 ${
@@ -264,7 +349,7 @@ export default function PresentationView({
               Join Waitlist
             </a>
             <button
-              onClick={onEnterDemo}
+              onClick={handleLaunchClick}
               className="relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-white rounded-lg group bg-gradient-to-br from-emerald-500 to-teal-500 group-hover:from-emerald-500 group-hover:to-teal-500 hover:text-white focus:ring-2 focus:outline-none focus:ring-emerald-800 transition-all duration-300 cursor-pointer"
             >
               <span className="relative px-5 py-2.5 transition-all ease-in duration-75 bg-slate-900 rounded-md group-hover:bg-opacity-0 flex items-center gap-2">
@@ -305,7 +390,7 @@ export default function PresentationView({
 
           <motion.div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" variants={fadeInUp}>
             <button
-              onClick={onEnterDemo}
+              onClick={handleLaunchClick}
               className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition-all shadow-lg hover:shadow-emerald-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
             >
               Test CRM & AI Simulator Demo
@@ -753,21 +838,21 @@ export default function PresentationView({
 
       {/* Glossary Glossary */}
       {(presentationMode === 'scroll' || currentSlide === 8) && (
-        <section id="slide-sec-8" className="py-16 bg-slate-900/20 border-b border-slate-950">
+        <section id="slide-sec-8" className={`py-16 border-b ${theme === 'dark' ? 'bg-slate-900/20 border-slate-950' : 'bg-slate-50 border-slate-200'}`}>
         <div className="max-w-4xl mx-auto px-4">
-          <h3 className="text-xl font-bold font-display text-white mb-8 text-center">Clinical SaaS Technology Glossary</h3>
+          <h3 className={`text-xl font-bold font-display mb-8 text-center ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>Clinical SaaS Technology Regulations</h3>
           <div className="space-y-4">
-            <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-900 flex flex-col sm:flex-row sm:items-baseline gap-2">
+            <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-baseline gap-2 ${theme === 'dark' ? 'bg-slate-900/60 border-slate-900' : 'bg-white border-slate-200 shadow-sm'}`}>
               <span className="font-mono font-bold text-emerald-400 text-xs shrink-0 sm:w-32">NCA ECC:</span>
-              <p className="text-xs text-slate-400 font-light">National Cybersecurity Authority Essential Cybersecurity Controls - Saudi Arabia mandatory security policy framework.</p>
+              <p className={`text-xs font-light ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>National Cybersecurity Authority Essential Cybersecurity Controls - Saudi Arabia mandatory security policy framework.</p>
             </div>
-            <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-900 flex flex-col sm:flex-row sm:items-baseline gap-2">
+            <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-baseline gap-2 ${theme === 'dark' ? 'bg-slate-900/60 border-slate-900' : 'bg-white border-slate-200 shadow-sm'}`}>
               <span className="font-mono font-bold text-emerald-400 text-xs shrink-0 sm:w-32">SDAIA PDPL:</span>
-              <p className="text-xs text-slate-400 font-light">Saudi Data & AI Authority - Personal Data Protection Law. Regulates the localized storage and privacy of Saudi clinical patient telemetry.</p>
+              <p className={`text-xs font-light ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>Saudi Data & AI Authority - Personal Data Protection Law. Regulates the localized storage and privacy of Saudi clinical patient telemetry.</p>
             </div>
-            <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-900 flex flex-col sm:flex-row sm:items-baseline gap-2">
+            <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-baseline gap-2 ${theme === 'dark' ? 'bg-slate-900/60 border-slate-900' : 'bg-white border-slate-200 shadow-sm'}`}>
               <span className="font-mono font-bold text-emerald-400 text-xs shrink-0 sm:w-32">SAMA:</span>
-              <p className="text-xs text-slate-400 font-light">Saudi Arabian Monetary Authority - Central bank regulating payment gateways, deposit collection layers, and finance SaaS rules.</p>
+              <p className={`text-xs font-light ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>Saudi Arabian Monetary Authority - Central bank regulating payment gateways, deposit collection layers, and finance SaaS rules.</p>
             </div>
           </div>
         </div>

@@ -873,7 +873,7 @@ export default function CrmDashboardView({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
                 {/* Left side: Patients list */}
-                <div className="lg:col-span-4 bg-white border border-slate-200/65 rounded-2xl p-4 shadow-sm space-y-4">
+                <div className={`lg:col-span-4 rounded-2xl p-4 shadow-sm space-y-4 border ${theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200/65'}`}>
                   <div className="relative">
                     <Search className="absolute inset-y-0 left-3 flex items-center text-slate-400 w-4 h-4 my-auto" />
                     <input
@@ -881,7 +881,7 @@ export default function CrmDashboardView({
                       placeholder="Search patient file..."
                       value={patientSearch}
                       onChange={(e) => setPatientSearch(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 pl-9 pr-4 py-2 text-xs rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-500"
+                      className={`w-full ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-100 placeholder-slate-500 focus:border-teal-400' : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-teal-500'} pl-9 pr-4 py-2 text-xs rounded-xl focus:outline-none`}
                     />
                   </div>
 
@@ -894,20 +894,20 @@ export default function CrmDashboardView({
                            onClick={() => setSelectedPatientId(p.id)}
                            className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
                              selected 
-                               ? 'bg-teal-50 border-teal-200 text-teal-950 shadow-sm' 
-                               : 'bg-slate-50/50 border-slate-100 hover:border-slate-200 text-slate-700'
+                               ? `${theme === 'dark' ? 'bg-teal-500/10 border-teal-400/20 text-teal-200' : 'bg-teal-50 border-teal-200 text-teal-950'} shadow-sm` 
+                               : `${theme === 'dark' ? 'bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-600' : 'bg-slate-50/50 border-slate-100 hover:border-slate-200 text-slate-700'}`
                            }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold font-display">{p.demographics.name}</span>
+                            <span className={`text-xs font-bold font-display ${theme === 'dark' ? 'text-slate-100' : 'text-slate-950'}`}>{p.demographics.name}</span>
                             <span className="text-[10px] font-mono text-teal-600 font-bold">{p.totalPayments.toLocaleString()} SAR</span>
                           </div>
-                          <p className="text-[10px] text-slate-500 mt-1 font-mono">{p.demographics.whatsapp}</p>
+                          <p className={`text-[10px] mt-1 font-mono ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>{p.demographics.whatsapp}</p>
                           <div className="flex items-center gap-2 mt-2">
-                            <span className="text-[8px] uppercase font-mono bg-white border border-slate-200/60 px-1.5 py-0.5 rounded text-slate-500">
+                            <span className={`text-[8px] uppercase font-mono px-1.5 py-0.5 rounded ${theme === 'dark' ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border border-slate-200/60 text-slate-500'}`}>
                               {p.visitsCount} Visited
                             </span>
-                            <span className="text-[8px] uppercase font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">
+                            <span className={`text-[8px] uppercase font-mono px-1.5 py-0.5 rounded ${theme === 'dark' ? 'bg-slate-900 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
                               {p.demographics.city}
                             </span>
                           </div>

@@ -166,12 +166,56 @@ export default function App() {
     console.log(`New Saudi Lead Registered: ${freshLeadItem.clinicName}. Contact: ${freshLeadItem.contactName}`);
   };
 
+  // Register or count an email when a visitor clicks the demo launch
+  const handleRegisterOrCountEmail = (email: string) => {
+    const normalized = email.trim().toLowerCase();
+    const existing = waitlistLeads.find(l => (l.email || '').toLowerCase() === normalized);
+
+    if (existing) {
+      const updated = { ...existing, accessCount: (existing.accessCount || 1) + 1 };
+      setWaitlistLeads(prev => prev.map(l => l.id === existing.id ? updated : l));
+      return { existing: true, lead: updated };
+    }
+
+    const newLead: ClinicWaitlistLead = {
+      id: 'lead_web_' + Date.now(),
+      clinicName: 'WebLead',
+      contactName: '',
+      whatsapp: '',
+      city: 'Riyadh',
+      practitionersCount: 0,
+      adChannels: [],
+      submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      status: 'New',
+      email: normalized,
+      accessCount: 1,
+      phone: ''
+    };
+
+    setWaitlistLeads(prev => [newLead, ...prev]);
+    return { existing: false, lead: newLead };
+  };
+
+  const handleUpdateWaitlistLead = (id: string, updates: Partial<ClinicWaitlistLead>) => {
+    let updatedLead: ClinicWaitlistLead | undefined;
+    setWaitlistLeads(prev => prev.map(l => {
+      if (l.id === id) {
+        updatedLead = { ...l, ...updates };
+        return updatedLead as ClinicWaitlistLead;
+      }
+      return l;
+    }));
+    return updatedLead;
+  };
+
   return (
     <div className={`min-h-screen flex flex-col transition-all duration-205 theme-${theme} ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       {viewMode === 'presentation' ? (
         <PresentationView 
           onEnterDemo={() => setViewMode('demo')} 
           onAddWaitlistLead={handleAddWaitlistLead}
+          onRegisterOrCountEmail={handleRegisterOrCountEmail}
+          onUpdateWaitlistLead={handleUpdateWaitlistLead}
           registeredLeadsCount={waitlistLeads.length}
           theme={theme}
           toggleTheme={toggleTheme}
