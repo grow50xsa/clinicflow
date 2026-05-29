@@ -391,10 +391,10 @@ export default function PresentationView({
           <motion.div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" variants={fadeInUp}>
             <button
               onClick={handleLaunchClick}
-              className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition-all shadow-lg hover:shadow-emerald-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
+              className={`w-full sm:w-auto px-8 py-4 bg-teal-500 hover:bg-teal-600 !text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-teal-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer`}
             >
               Test CRM & AI Simulator Demo
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="w-5 h-5 !text-white" />
             </button>
             <a
               href="#waitlist-section"
@@ -540,7 +540,7 @@ export default function PresentationView({
             </div>
 
             <div className="p-8 bg-slate-900/40 border border-slate-900 rounded-3xl relative">
-              <span className="absolute top-6 right-6 text-3xl opacity-20">🔒</span>
+              <span className="absolute top-6 right-6 text-3xl opacity-90 z-10">🔒</span>
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6">
                 <Lock className="w-6 h-6" />
               </div>
@@ -1001,7 +1001,7 @@ export default function PresentationView({
 
               <button
                 type="submit"
-                className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-emerald-500/10 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-4 px-6 bg-teal-500 hover:bg-teal-600 !text-white font-extrabold rounded-xl shadow-lg shadow-teal-500/10 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 Submit Waitlist Application
