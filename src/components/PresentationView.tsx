@@ -168,6 +168,7 @@ export default function PresentationView({
   const [emailInput, setEmailInput] = useState('');
   const [foundLead, setFoundLead] = useState<ClinicWaitlistLead | null>(null);
   const [showDetailsForm, setShowDetailsForm] = useState(false);
+  const [detailClinicName, setDetailClinicName] = useState('');
   const [detailName, setDetailName] = useState('');
   const [detailPhone, setDetailPhone] = useState('');
   const handleLaunchClick = (e: React.MouseEvent) => {
@@ -188,6 +189,7 @@ export default function PresentationView({
     const res = onRegisterOrCountEmail(email);
     if (res.existing) {
       setFoundLead(res.lead);
+      setDetailClinicName(res.lead.clinicName || '');
       setDetailName(res.lead.contactName || '');
       setDetailPhone(res.lead.phone || '');
       setShowDetailsForm(true);
@@ -201,12 +203,17 @@ export default function PresentationView({
   const submitDetailsAndEnter = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!foundLead) return;
-    if (!detailName || !detailPhone) {
-      alert('Please provide your name and phone.');
+    if (!detailClinicName || !detailName || !detailPhone) {
+      alert('Please provide your clinic name, your name, and phone.');
       return;
     }
 
-    onUpdateWaitlistLead(foundLead.id, { contactName: detailName, phone: detailPhone, status: 'Contacted' });
+    onUpdateWaitlistLead(foundLead.id, {
+      clinicName: detailClinicName,
+      contactName: detailName,
+      phone: detailPhone,
+      status: 'Contacted'
+    });
     setShowEmailModal(false);
     onEnterDemo();
   };
@@ -234,7 +241,8 @@ export default function PresentationView({
       whatsapp,
       city,
       practitionersCount: Number(practitionersCount),
-      adChannels
+      adChannels,
+      acquisitionType: 'Direct Pitch'
     });
 
     const rndTicket = Math.floor(Math.random() * 80) + 120 + registeredLeadsCount;
@@ -277,7 +285,8 @@ export default function PresentationView({
             ) : (
               <form onSubmit={submitDetailsAndEnter} className="flex flex-col gap-4">
                 <h3 className="text-xl font-bold">Welcome Back!</h3>
-                <p className="text-sm text-slate-400">We found your email. Please confirm your name and phone to complete your waitlist profile.</p>
+                <p className="text-sm text-slate-400">We found your email. Please confirm your clinic name, your name, and phone to complete your waitlist profile.</p>
+                <input value={detailClinicName} onChange={(e) => setDetailClinicName(e.target.value)} placeholder="Clinic / Specialty" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
                 <input value={detailName} onChange={(e) => setDetailName(e.target.value)} placeholder="Your name" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
                 <input value={detailPhone} onChange={(e) => setDetailPhone(e.target.value)} placeholder="Phone (WhatsApp)" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
                 <div className="flex items-center justify-end gap-2">

@@ -65,6 +65,123 @@ export default function CrmDashboardView({
   const [selectedPatientId, setSelectedPatientId] = useState<string>(patients[0]?.id || '');
   const [waitlistSearch, setWaitlistSearch] = useState('');
   const [cityFilter, setCityFilter] = useState('All');
+  const [showLeadModal, setShowLeadModal] = useState(false);
+  const [selectedLeadId, setSelectedLeadId] = useState<string>('');
+  const [leadActionType, setLeadActionType] = useState('Contacted');
+  const [leadActionNotes, setLeadActionNotes] = useState('');
+  const [leadDetailsDraft, setLeadDetailsDraft] = useState<Partial<ClinicWaitlistLead>>({});
+
+  const selectedLead = waitlistLeads.find(lead => lead.id === selectedLeadId);
+
+  const openLeadModal = (lead: ClinicWaitlistLead) => {
+    const unifiedContact = lead.whatsapp || lead.phone || '';
+    setSelectedLeadId(lead.id);
+    setLeadDetailsDraft({
+      clinicName: lead.clinicName,
+      contactName: lead.contactName,
+      whatsapp: unifiedContact,
+      phone: unifiedContact,
+      email: lead.email,
+      city: lead.city,
+      practitionersCount: lead.practitionersCount,
+      adChannels: lead.adChannels,
+      status: lead.status
+    });
+    setLeadActionType('Contacted');
+    setLeadActionNotes('');
+    setShowLeadModal(true);
+  };
+
+  const closeLeadModal = () => {
+    setShowLeadModal(false);
+    setSelectedLeadId('');
+    setLeadDetailsDraft({});
+    setLeadActionNotes('');
+  };
+
+  const logLeadAction = (lead: ClinicWaitlistLead, action: string, notes?: string) => ({
+    id: 'lead_action_' + Date.now(),
+    performedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+    action,
+    notes
+  });
+
+  const handleSaveLeadDetails = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedLeadId) return;
+    setWaitlistLeads(prev => prev.map(lead => {
+      if (lead.id === selectedLeadId) {
+        return { ...lead, ...leadDetailsDraft } as ClinicWaitlistLead;
+      }
+      return lead;
+    }));
+    closeLeadModal();
+  };
+
+  const handleAddLeadAction = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedLeadId || !selectedLead) return;
+
+    const actionEntry = logLeadAction(selectedLead, leadActionType, leadActionNotes);
+    const nextStatus = leadActionType === 'Scheduled Demo' ? 'Demo Scheduled'
+      : leadActionType === 'Onboarded' ? 'Onboarded'
+      : leadActionType === 'Contacted' ? 'Contacted'
+      : selectedLead.status;
+
+    setWaitlistLeads(prev => prev.map(lead => {
+      if (lead.id === selectedLeadId) {
+        return {
+          ...lead,
+          status: nextStatus as ClinicWaitlistLead['status'],
+          actionLog: [actionEntry, ...(lead.actionLog || [])]
+        };
+      }
+      return lead;
+    }));
+
+    setLeadActionNotes('');
+    setLeadActionType('Contacted');
+  };
+
+  const handleUpdateWaitlistStatus = (leadId: string, nextStatus: any) => {
+    setWaitlistLeads(prev => prev.map(lead => {
+      if (lead.id === leadId) {
+        const statusEntry = logLeadAction(lead, `Status changed to ${nextStatus}`);
+        return {
+          ...lead,
+          status: nextStatus,
+          actionLog: [statusEntry, ...(lead.actionLog || [])]
+        };
+      }
+      return lead;
+    }));
+  };
+
+  // Keep selectedPatientId and modal appointment target patient ID in sync
+
+  const formatSaudiPhone = (value: string) => {
+    if (!value) return '';
+    const digits = value.replace(/\D/g, '');
+    let cleaned = digits;
+
+    if (cleaned.startsWith('00966')) {
+      cleaned = cleaned.slice(5);
+    } else if (cleaned.startsWith('966')) {
+      cleaned = cleaned.slice(3);
+    } else if (cleaned.startsWith('0')) {
+      cleaned = cleaned.slice(1);
+    }
+
+    if (cleaned.length > 9) {
+      cleaned = cleaned.slice(-9);
+    }
+
+    if (cleaned.length === 9 && cleaned.startsWith('5')) {
+      return `+966 ${cleaned.slice(0, 2)} ${cleaned.slice(2, 5)} ${cleaned.slice(5)}`;
+    }
+
+    return value.trim();
+  };
 
   // Keep selectedPatientId and modal appointment target patient ID in sync
   React.useEffect(() => {
@@ -469,16 +586,6 @@ export default function CrmDashboardView({
     setShowAddPostModal(false);
   };
 
-  // Status Waitlist updater
-  const handleUpdateWaitlistStatus = (leadId: string, nextStatus: any) => {
-    setWaitlistLeads(prev => prev.map(lead => {
-      if (lead.id === leadId) {
-        return { ...lead, status: nextStatus };
-      }
-      return lead;
-    }));
-  };
-
   // Delete waitlist lead helper
   const handleDeleteWaitlistLead = (leadId: string) => {
     setWaitlistLeads(prev => prev.filter(l => l.id !== leadId));
@@ -490,7 +597,12 @@ export default function CrmDashboardView({
   // Filter lists
   const filteredPatients = patients.filter(p => p.demographics.name.toLowerCase().includes(patientSearch.toLowerCase()));
   const filteredWaitlist = waitlistLeads.filter(lead => {
-    const matchesSearch = lead.clinicName.toLowerCase().includes(waitlistSearch.toLowerCase()) || lead.contactName.toLowerCase().includes(waitlistSearch.toLowerCase());
+    const searchValue = waitlistSearch.toLowerCase();
+    const matchesSearch = lead.clinicName.toLowerCase().includes(searchValue)
+      || lead.contactName.toLowerCase().includes(searchValue)
+      || (lead.email || '').toLowerCase().includes(searchValue)
+      || (lead.whatsapp || '').toLowerCase().includes(searchValue)
+      || (lead.phone || '').toLowerCase().includes(searchValue);
     const matchesCity = cityFilter === 'All' || lead.city === cityFilter;
     return matchesSearch && matchesCity;
   });
@@ -1439,7 +1551,8 @@ export default function CrmDashboardView({
                   <thead className="bg-slate-50 text-slate-500 font-bold font-mono text-[10px] uppercase border-b border-slate-100">
                     <tr>
                       <th className="p-4">Clinic / Specialty</th>
-                      <th className="p-4">WhatsApp Contact</th>
+                      <th className="p-4">Acquisition</th>
+                      <th className="p-4">WhatsApp</th>
                       <th className="p-4">City</th>
                       <th className="p-4">Practitioners</th>
                       <th className="p-4">Ad channels used</th>
@@ -1451,17 +1564,28 @@ export default function CrmDashboardView({
                     {filteredWaitlist.map((lead) => (
                       <tr key={lead.id} className="hover:bg-slate-50/50 transition-colors">
                         <td className="p-4">
-                          <div className="font-bold text-slate-900">{lead.clinicName}</div>
-                          <div className="text-[10px] text-slate-550 mt-0.5">Contact: {lead.contactName}</div>
-                          <div className="text-[9px] text-slate-404 font-mono">Date submitted: {lead.submittedAt}</div>
+                          <button
+                            type="button"
+                            onClick={() => openLeadModal(lead)}
+                            className="font-bold text-slate-900 text-left hover:text-teal-600 transition-colors"
+                          >
+                            {lead.clinicName || 'New Lead'}
+                          </button>
+                          <div className="text-[10px] text-slate-500 mt-0.5">Contact: {lead.contactName || 'Unknown'}</div>
+                          <div className="text-[9px] text-slate-400 font-mono">Date submitted: {lead.submittedAt}</div>
                         </td>
-                        <td className="p-4 font-mono text-teal-600 font-semibold">{lead.whatsapp}</td>
-                        <td className="p-4 font-bold text-slate-800">{lead.city}</td>
-                        <td className="p-4 font-mono text-center font-semibold text-slate-700">{lead.practitionersCount} Drs</td>
+                        <td className="p-4 font-bold text-slate-800">{lead.acquisitionType || '—'}</td>
+                        <td className="p-4 font-mono text-teal-600 font-semibold">
+                          {formatSaudiPhone(lead.whatsapp || lead.phone || '') || '—'}
+                        </td>
+                        <td className="p-4 font-bold text-slate-800">{lead.city || '—'}</td>
+                        <td className="p-4 font-mono text-center font-semibold text-slate-700">
+                          {lead.practitionersCount > 0 ? `${lead.practitionersCount} Drs` : '—'}
+                        </td>
                         <td className="p-4">
                           <div className="flex flex-wrap gap-1">
                             {lead.adChannels.map((c, i) => (
-                              <span key={i} className="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[9px] rounded font-semibold font-mono border border-slate-205/40">
+                              <span key={i} className="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[9px] rounded font-semibold font-mono border border-slate-200/40">
                                 {c}
                               </span>
                             ))}
@@ -1515,6 +1639,194 @@ export default function CrmDashboardView({
                   </tbody>
                 </table>
               </div>
+
+              <AnimatePresence>
+                {showLeadModal && selectedLead && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+                  >
+                    <div className="w-full max-w-3xl rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200 overflow-hidden">
+                      <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-200">
+                        <div>
+                          <h3 className="text-xl font-semibold text-slate-900">Lead details & action log</h3>
+                          <p className="text-slate-500 text-sm">Update the registration, add a follow-up action, or schedule the demo.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={closeLeadModal}
+                          className="text-slate-400 hover:text-slate-700 transition"
+                        >
+                          Close
+                        </button>
+                      </div>
+
+                      <div className="grid gap-6 p-6 lg:grid-cols-[1.4fr_0.85fr]">
+                        <div className="space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                          <div className="grid gap-6 sm:grid-cols-2">
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Clinic / Specialty</label>
+                              <input
+                                type="text"
+                                value={leadDetailsDraft.clinicName || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, clinicName: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Contact name</label>
+                              <input
+                                type="text"
+                                value={leadDetailsDraft.contactName || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, contactName: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">WhatsApp</label>
+                              <input
+                                type="text"
+                                value={leadDetailsDraft.whatsapp || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, whatsapp: e.target.value, phone: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Phone</label>
+                              <input
+                                type="text"
+                                value={leadDetailsDraft.phone || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, phone: e.target.value, whatsapp: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Email</label>
+                              <input
+                                type="email"
+                                value={leadDetailsDraft.email || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, email: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">City</label>
+                              <input
+                                type="text"
+                                value={leadDetailsDraft.city || ''}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, city: e.target.value }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Doctors</label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={leadDetailsDraft.practitionersCount ?? 0}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, practitionersCount: Number(e.target.value) }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              />
+                            </div>
+                            <div className="space-y-3 sm:col-span-2">
+                              <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Status</label>
+                              <select
+                                value={leadDetailsDraft.status || selectedLead.status}
+                                onChange={(e) => setLeadDetailsDraft(prev => ({ ...prev, status: e.target.value as ClinicWaitlistLead['status'] }))}
+                                className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                              >
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Demo Scheduled">Demo Scheduled</option>
+                                <option value="Onboarded">Onboarded</option>
+                              </select>
+                            </div>
+                            <div className="sm:col-span-2">
+                              <button
+                                type="button"
+                                onClick={handleSaveLeadDetails}
+                                className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition"
+                              >
+                                Save details
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                            <div>
+                              <h4 className="text-sm font-semibold text-slate-900">Register action</h4>
+                              <p className="text-slate-500 text-xs">Track what you did for this lead and when.</p>
+                            </div>
+
+                            <form onSubmit={handleAddLeadAction} className="grid gap-4 mt-4">
+                              <div className="grid gap-3">
+                                <div>
+                                  <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Action</label>
+                                  <select
+                                    value={leadActionType}
+                                    onChange={(e) => setLeadActionType(e.target.value)}
+                                    className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                                  >
+                                    <option>Contacted</option>
+                                    <option>Scheduled Demo</option>
+                                    <option>Onboarded</option>
+                                    <option>Follow-up call</option>
+                                    <option>Left voicemail</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] uppercase tracking-[0.18em] text-slate-500">Notes</label>
+                                  <input
+                                    type="text"
+                                    value={leadActionNotes}
+                                    onChange={(e) => setLeadActionNotes(e.target.value)}
+                                    className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                                    placeholder="Optional summary"
+                                  />
+                                </div>
+                              </div>
+                              <button
+                                type="submit"
+                                className="inline-flex items-center justify-center rounded-2xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition"
+                              >
+                                Save action
+                              </button>
+                            </form>
+                          </div>
+
+                          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                            <div className="mb-4 flex items-center justify-between">
+                              <div>
+                                <p className="text-sm font-semibold text-slate-900">Action history</p>
+                                <p className="text-xs text-slate-500">Most recent first.</p>
+                              </div>
+                            </div>
+                            <div className="space-y-3 max-h-96 overflow-y-auto">
+                              {(selectedLead.actionLog || []).length === 0 ? (
+                                <div className="rounded-2xl bg-white p-4 text-xs text-slate-500">No actions registered yet.</div>
+                              ) : (
+                                (selectedLead.actionLog || []).map(entry => (
+                                  <div key={entry.id} className="rounded-2xl bg-white p-3 border border-slate-200">
+                                    <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                                      <span>{entry.performedAt}</span>
+                                      <span className="font-semibold text-slate-700">{entry.action}</span>
+                                    </div>
+                                    {entry.notes && <p className="mt-2 text-sm text-slate-600">{entry.notes}</p>}
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
 

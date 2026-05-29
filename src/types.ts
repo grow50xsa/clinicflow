@@ -65,6 +65,13 @@ export interface MarketingTrigger {
   delayHours: number;
 }
 
+export interface WaitlistActionLog {
+  id: string;
+  performedAt: string;
+  action: string;
+  notes?: string;
+}
+
 export interface ClinicWaitlistLead {
   id: string;
   clinicName: string;
@@ -75,6 +82,8 @@ export interface ClinicWaitlistLead {
   adChannels: string[];
   submittedAt: string;
   status: 'New' | 'Contacted' | 'Demo Scheduled' | 'Onboarded';
+  acquisitionType: string;
+  actionLog?: WaitlistActionLog[];
   // Optional fields for web waitlist capture flow
   email?: string;
   phone?: string;

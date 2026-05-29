@@ -185,7 +185,8 @@ export const initialWaitlistLeads: ClinicWaitlistLead[] = [
     practitionersCount: 12,
     adChannels: ['Meta Ads', 'Google Search', 'Snapchat campaigns'],
     submittedAt: '2026-05-25 10:30',
-    status: 'Demo Scheduled'
+    status: 'Demo Scheduled',
+    acquisitionType: 'Marketing'
   },
   {
     id: 'lead2',
@@ -196,7 +197,8 @@ export const initialWaitlistLeads: ClinicWaitlistLead[] = [
     practitionersCount: 6,
     adChannels: ['TikTok Ads', 'Instagram Influencers'],
     submittedAt: '2026-05-27 15:45',
-    status: 'New'
+    status: 'New',
+    acquisitionType: 'Marketing'
   }
 ];
 
@@ -388,7 +390,8 @@ const jeddahDermaLeads: ClinicWaitlistLead[] = [
     practitionersCount: 18,
     adChannels: ['Google Search', 'Meta Ads'],
     submittedAt: '2026-05-28 08:20',
-    status: 'Contacted'
+    status: 'Contacted',
+    acquisitionType: 'Marketing'
   }
 ];
 
@@ -529,7 +532,8 @@ const dammamFamilyLeads: ClinicWaitlistLead[] = [
     practitionersCount: 8,
     adChannels: ['Meta Ads', 'Google Search'],
     submittedAt: '2026-05-28 08:20',
-    status: 'Contacted'
+    status: 'Contacted',
+    acquisitionType: 'Marketing'
   }
 ];
 

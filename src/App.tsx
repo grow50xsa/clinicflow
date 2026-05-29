@@ -151,13 +151,41 @@ export default function App() {
     }
   }, [appointments, activeClinic]);
 
+  const normalizeSaudiPhone = (value: string) => {
+    if (!value) return '';
+    const digits = value.replace(/\D/g, '');
+    let cleaned = digits;
+
+    if (cleaned.startsWith('00966')) {
+      cleaned = cleaned.slice(5);
+    } else if (cleaned.startsWith('966')) {
+      cleaned = cleaned.slice(3);
+    } else if (cleaned.startsWith('0')) {
+      cleaned = cleaned.slice(1);
+    }
+
+    if (cleaned.length > 9) {
+      cleaned = cleaned.slice(-9);
+    }
+
+    if (cleaned.length === 9 && cleaned.startsWith('5')) {
+      return `+966 ${cleaned.slice(0, 2)} ${cleaned.slice(2, 5)} ${cleaned.slice(5)}`;
+    }
+
+    return value.trim();
+  };
+
   // Hook up callback the pitch waitlist lead capture form
   const handleAddWaitlistLead = (newLead: Omit<ClinicWaitlistLead, 'id' | 'submittedAt' | 'status'>) => {
     const freshLeadItem: ClinicWaitlistLead = {
       ...newLead,
+      whatsapp: normalizeSaudiPhone(newLead.whatsapp || ''),
+      phone: normalizeSaudiPhone(newLead.phone || ''),
       id: 'lead_captured_' + Date.now(),
       submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      status: 'New'
+      status: 'New',
+      acquisitionType: 'Direct Pitch',
+      actionLog: []
     };
 
     setWaitlistLeads(prev => [freshLeadItem, ...prev]);
@@ -182,11 +210,13 @@ export default function App() {
       clinicName: 'WebLead',
       contactName: '',
       whatsapp: '',
-      city: 'Riyadh',
+      city: '',
       practitionersCount: 0,
       adChannels: [],
       submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
       status: 'New',
+      acquisitionType: 'WebLead',
+      actionLog: [],
       email: normalized,
       accessCount: 1,
       phone: ''
@@ -198,9 +228,15 @@ export default function App() {
 
   const handleUpdateWaitlistLead = (id: string, updates: Partial<ClinicWaitlistLead>) => {
     let updatedLead: ClinicWaitlistLead | undefined;
+    const formattedUpdates: Partial<ClinicWaitlistLead> = {
+      ...updates,
+      whatsapp: updates.whatsapp !== undefined ? normalizeSaudiPhone(updates.whatsapp || '') : updates.whatsapp,
+      phone: updates.phone !== undefined ? normalizeSaudiPhone(updates.phone || '') : updates.phone,
+    };
+
     setWaitlistLeads(prev => prev.map(l => {
       if (l.id === id) {
-        updatedLead = { ...l, ...updates };
+        updatedLead = { ...l, ...formattedUpdates };
         return updatedLead as ClinicWaitlistLead;
       }
       return l;
