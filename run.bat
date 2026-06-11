@@ -1,0 +1,6 @@
+@echo off
+echo Killing any active Node.js/NPM instances to free up ports...
+taskkill /F /IM node.exe >nul 2>&1
+echo.
+echo Starting the platform...
+npm run dev

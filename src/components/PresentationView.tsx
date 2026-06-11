@@ -35,7 +35,7 @@ export default function PresentationView({
   const [currentSlide, setCurrentSlide] = useState(0);
   const [presentationMode, setPresentationMode] = useState<'deck' | 'scroll'>('scroll');
   const [isControlsMinimized, setIsControlsMinimized] = useState(true);
-  const totalSlides = 10;
+  const totalSlides = 11;
 
   const sectionReveal = {
     hidden: { opacity: 0, y: 24 },
@@ -61,8 +61,9 @@ export default function PresentationView({
     { id: 5, title: "Product Features" },
     { id: 6, title: "Moats & Barriers" }, 
     { id: 7, title: "Local Payment Gateways" }, 
-    { id: 8, title: "Regulatory Glossary" }, 
-    { id: 9, title: "Join Waitlist" }
+    { id: 8, title: "14-Month Roadmap" },
+    { id: 9, title: "Regulatory Glossary" }, 
+    { id: 10, title: "Join Waitlist" }
   ];
 
   // Navigation via cursor/arrow keys
@@ -90,7 +91,7 @@ export default function PresentationView({
         e.preventDefault();
         setCurrentSlide(prev => {
           const next = Math.max(0, Math.min(prev + direction, totalSlides - 1));
-          const targetId = next === 9 ? "waitlist-section" : `slide-sec-${next}`;
+          const targetId = next === 10 ? "waitlist-section" : `slide-sec-${next}`;
           setTimeout(() => {
             document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }, 50);
@@ -329,6 +330,9 @@ export default function PresentationView({
               <button
                 type="button"
                 onClick={toggleTheme}
+                role="switch"
+                aria-checked={theme === 'dark'}
+                aria-label={theme === 'dark' ? 'Dark theme enabled. Switch to light theme.' : 'Light theme enabled. Switch to dark theme.'}
                 title={theme === 'dark' ? "Switch to Light Theme" : "Switch to Dark Theme"}
                 className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   theme === 'dark' 
@@ -357,16 +361,6 @@ export default function PresentationView({
             >
               Join Waitlist
             </a>
-            <button
-              onClick={handleLaunchClick}
-              className="relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-white rounded-lg group bg-gradient-to-br from-emerald-500 to-teal-500 group-hover:from-emerald-500 group-hover:to-teal-500 hover:text-white focus:ring-2 focus:outline-none focus:ring-emerald-800 transition-all duration-300 cursor-pointer"
-            >
-              <span className="relative px-5 py-2.5 transition-all ease-in duration-75 bg-slate-900 rounded-md group-hover:bg-opacity-0 flex items-center gap-2">
-                <Laptop className="w-4 h-4 text-emerald-400 group-hover:text-white" />
-                Launch Interactive Demo
-                <ArrowRight className="w-4 h-4 animate-pulse" />
-              </span>
-            </button>
           </div>
         </div>
       </header>
@@ -386,25 +380,18 @@ export default function PresentationView({
 
         <motion.div className="max-w-4xl mx-auto px-4 text-center relative z-10" variants={staggerContainer}>
           <motion.span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 rounded-full mb-8 font-mono" variants={fadeInUp}>
-            <Sparkles className="w-3.5 h-3.5" /> Pre-Seed Investment Opportunity
+            <Sparkles className="w-3.5 h-3.5" /> Customer Acquisition Platform for Clinics
           </motion.span>
           
           <motion.h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 font-display leading-[1.12]" variants={fadeInUp}>
-            Saudi clinics waste <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">60% of their leads</span> before they ever book.
+            Turn social media attention into <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">booked clinic appointments</span>.
           </motion.h1>
           
           <motion.p className="text-lg sm:text-xl text-slate-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed" variants={fadeInUp}>
-            We turn ad clicks into booked appointments — automatically, in conversational Arabic & Saudi dialects on WhatsApp. Built PDPL-native for the Kingdom of Saudi Arabia.
+            ClinicFlow helps doctors, nurses, receptionists, and accounts teams capture leads from social networks, follow up on WhatsApp, schedule visits, and sync the result into the CRM the clinic already uses.
           </motion.p>
 
           <motion.div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" variants={fadeInUp}>
-            <button
-              onClick={handleLaunchClick}
-              className={`w-full sm:w-auto px-8 py-4 bg-teal-500 hover:bg-teal-600 !text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-teal-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer`}
-            >
-              Test CRM & AI Simulator Demo
-              <ArrowRight className="w-5 h-5 !text-white" />
-            </button>
             <a
               href="#waitlist-section"
               onClick={handleGoToWaitlist}
@@ -417,16 +404,16 @@ export default function PresentationView({
           {/* Quick Traction Stats Grid */}
           <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-slate-900" variants={fadeInUp}>
             <div className="p-6 bg-slate-900/40 rounded-2xl border border-slate-900 text-center">
-              <div className="text-3xl font-extrabold text-white font-display">3 Months</div>
-              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">To First Paying Clinic</div>
+              <div className="text-3xl font-extrabold text-white font-display">24/7</div>
+              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">Social Lead Capture</div>
             </div>
             <div className="p-6 bg-slate-900/40 rounded-2xl border border-slate-900 text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-display">~14 Months</div>
-              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">To Cash-Flow Breakeven</div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-white font-display">Modular</div>
+              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">Enable Only What You Need</div>
             </div>
             <div className="p-6 bg-slate-900/40 rounded-2xl border border-slate-900 text-center">
-              <div className="text-3xl font-extrabold text-white font-display">100%</div>
-              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">IP & Source Code ownership</div>
+              <div className="text-3xl font-extrabold text-white font-display">CRM</div>
+              <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">Sync With Existing Systems</div>
             </div>
           </motion.div>
         </motion.div>
@@ -845,9 +832,57 @@ export default function PresentationView({
       </section>
       )}
 
-      {/* Glossary Glossary */}
+      {/* 14 Months Roadmap */}
       {(presentationMode === 'scroll' || currentSlide === 8) && (
-        <section id="slide-sec-8" className={`py-16 border-b ${theme === 'dark' ? 'bg-slate-900/20 border-slate-950' : 'bg-slate-50 border-slate-200'}`}>
+        <section id="slide-sec-8" className="py-20 bg-slate-900/10 border-b border-slate-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-16">
+            <span className="text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 px-3 py-1 rounded-full font-mono">
+              ROADMAP
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold mt-4 font-display text-white">
+              14 months from build to cash-flow positive.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-8 bg-slate-900/40 border-l-4 border-l-emerald-500 border-y border-r border-slate-900 rounded-r-2xl">
+              <span className="text-xs font-mono text-emerald-400 uppercase">M0 - M3</span>
+              <h4 className="text-base font-bold text-white mt-2 mb-3 font-display">Build & Launch Phase 1</h4>
+              <ul className="text-xs text-slate-400 space-y-2 font-light">
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Core platform development</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> WhatsApp & Telegram API bindings</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> First 3 pilot clinics onboarded</li>
+              </ul>
+            </div>
+
+            <div className="p-8 bg-slate-900/40 border-l-4 border-l-teal-500 border-y border-r border-slate-900 rounded-r-2xl">
+              <span className="text-xs font-mono text-teal-400 uppercase">M3 - M9</span>
+              <h4 className="text-base font-bold text-white mt-2 mb-3 font-display">Sell & Mature</h4>
+              <ul className="text-xs text-slate-400 space-y-2 font-light">
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-teal-400 shrink-0" /> Direct-to-practice Saudi campaigns</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-teal-400 shrink-0" /> AI response quality tuning (dialects)</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-teal-400 shrink-0" /> Expand to Eastern & Western clinical wings</li>
+              </ul>
+            </div>
+
+            <div className="p-8 bg-slate-900/40 border-l-4 border-l-emerald-400 border-y border-r border-slate-900 rounded-r-2xl">
+              <span className="text-xs font-mono text-emerald-400 uppercase">M10 - M14</span>
+              <h4 className="text-base font-bold text-white mt-2 mb-3 font-display">Scale & Payback</h4>
+              <ul className="text-xs text-slate-400 space-y-2 font-light">
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Standard API distribution releases</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> 10% market obtainment targeted</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Operational positive breakeven attained</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* Glossary Glossary */}
+      {(presentationMode === 'scroll' || currentSlide === 9) && (
+        <section id="slide-sec-9" className={`py-16 border-b ${theme === 'dark' ? 'bg-slate-900/20 border-slate-950' : 'bg-slate-50 border-slate-200'}`}>
         <div className="max-w-4xl mx-auto px-4">
           <h3 className={`text-xl font-bold font-display mb-8 text-center ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>Clinical SaaS Technology Regulations</h3>
           <div className="space-y-4">
@@ -869,7 +904,7 @@ export default function PresentationView({
       )}
 
       {/* Lead Capture form specifically for Clinics (Waitlist) */}
-      {(presentationMode === 'scroll' || currentSlide === 9) && (
+      {(presentationMode === 'scroll' || currentSlide === 10) && (
         <section id="waitlist-section" className="py-24 border-t border-slate-900 bg-slate-950 relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -1153,7 +1188,7 @@ export default function PresentationView({
                 onClick={() => {
                   setCurrentSlide(info.id);
                   if (presentationMode === 'scroll') {
-                    const targetId = info.id === 9 ? "waitlist-section" : `slide-sec-${info.id}`;
+                    const targetId = info.id === 10 ? "waitlist-section" : `slide-sec-${info.id}`;
                     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}

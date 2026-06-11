@@ -437,10 +437,18 @@
 .theme-light a.bg-teal-700,
 .theme-light a.bg-emerald-600,
 .theme-light a.bg-emerald-700,
+.theme-light label.bg-teal-600,
+.theme-light label.bg-teal-700,
+.theme-light label.bg-emerald-600,
+.theme-light label.bg-emerald-700,
 .theme-light button.bg-teal-600 *,
 .theme-light button.bg-teal-700 *,
 .theme-light button.bg-emerald-600 *,
-.theme-light button.bg-emerald-700 * {
+.theme-light button.bg-emerald-700 *,
+.theme-light label.bg-teal-600 *,
+.theme-light label.bg-teal-700 *,
+.theme-light label.bg-emerald-600 *,
+.theme-light label.bg-emerald-700 * {
   color: #ffffff !important;
 }
 

@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import PresentationView from './components/PresentationView';
 import CrmDashboardView from './components/CrmDashboardView';
+import ApiDocsView from './components/ApiDocsView';
 import { 
   getInitialPatientsForClinic,
   getInitialPostsForClinic,
@@ -16,11 +17,67 @@ import {
 import { PatientCRM, ScheduledPost, MarketingTrigger, ClinicWaitlistLead, Appointment } from './types';
 
 export default function App() {
+  const isApiDocsRoute = () => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.toLowerCase().replace(/\/$/, '') === '/api-docs';
+  };
+
+  // Theme state: 'light' or 'dark'
+  const getStoredTheme = (): 'light' | 'dark' => {
+    if (typeof window === 'undefined') return 'dark';
+
+    try {
+      const stored = localStorage.getItem('cf_theme');
+      if (stored === 'light' || stored === 'dark') return stored;
+      return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    } catch (e) {
+      return 'dark';
+    }
+  };
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return getStoredTheme();
+  });
+
+  // Sync theme with localStorage & document root classes
+  useEffect(() => {
+    try {
+      localStorage.setItem('cf_theme', theme);
+    } catch (e) {}
+    
+    const root = window.document.documentElement;
+    const body = window.document.body;
+    root.classList.remove('theme-light', 'theme-dark', 'dark');
+    body.classList.remove('theme-light', 'theme-dark', 'dark');
+
+    if (theme === 'dark') {
+      root.classList.add('theme-dark', 'dark');
+      body.classList.add('theme-dark', 'dark');
+      root.style.backgroundColor = '#0f172a';
+      body.style.backgroundColor = '#080d1a';
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.add('theme-light');
+      body.classList.add('theme-light');
+      root.style.backgroundColor = '#f8fafc';
+      body.style.backgroundColor = '#f4f7fa';
+      root.style.colorScheme = 'light';
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  if (isApiDocsRoute()) {
+    return <ApiDocsView theme={theme} toggleTheme={toggleTheme} />;
+  }
+
   // Navigation mode: 'presentation' or 'demo'
   const getInitialViewMode = (): 'presentation' | 'demo' => {
     if (typeof window === 'undefined') return 'presentation';
     const params = new URLSearchParams(window.location.search);
-    return params.get('admin') === 'waitlist' ? 'demo' : 'presentation';
+    return (params.get('admin') === 'waitlist' || params.get('demo') === 'true') ? 'demo' : 'presentation';
   };
 
   const hasHiddenAdminAccess = (): boolean => {
@@ -32,6 +89,22 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'presentation' | 'demo'>(getInitialViewMode);
   const [hiddenAdminAccess] = useState<boolean>(hasHiddenAdminAccess);
 
+  const getPageTitle = () => {
+    if (typeof window === 'undefined') return 'ClinicFlow - Explained';
+    const path = window.location.pathname.toLowerCase().replace(/\/$/, '');
+    if (path === '/api-docs') return 'ClinicFlow - API Docs';
+    const params = new URLSearchParams(window.location.search);
+    return params.get('demo') === 'true' ? 'ClinicFlow - Interactive Demo' : 'ClinicFlow - Explained';
+  };
+
+  useEffect(() => {
+    try {
+      document.title = getPageTitle();
+    } catch (e) {
+      // document may be unavailable in some render environments
+    }
+  }, [viewMode]);
+
   // Active Clinic state
   const [activeClinic, setActiveClinic] = useState<string>(() => {
     try {
@@ -41,45 +114,12 @@ export default function App() {
     }
   });
 
-  // Theme state: 'light' or 'dark'
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      const stored = localStorage.getItem('cf_theme');
-      return (stored as 'light' | 'dark') || 'dark';
-    } catch (e) {
-      return 'dark';
-    }
-  });
-
-  // Sync theme with localStorage & document root classes
-  useEffect(() => {
-    try {
-      localStorage.setItem('cf_theme', theme);
-    } catch (e) {}
-    
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('theme-light');
-      root.style.backgroundColor = '#0f172a';
-    } else {
-      root.classList.add('theme-light');
-      root.classList.remove('dark');
-      root.style.backgroundColor = '#f8fafc';
-    }
-  }, [theme]);
-
   // Sync active clinic with localStorage
   useEffect(() => {
     try {
       localStorage.setItem('cf_active_clinic', activeClinic);
     } catch (e) {}
   }, [activeClinic]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
   // Unified global CRM state backed by localStorage
   const [patients, setPatients] = useState<PatientCRM[]>([]);
   const [scheduledPosts, setScheduledPosts] = useState<ScheduledPost[]>([]);
@@ -274,7 +314,7 @@ export default function App() {
           activeClinic={activeClinic}
           setActiveClinic={setActiveClinic}
           hiddenAdminAccess={hiddenAdminAccess}
-          initialTab={hiddenAdminAccess ? 'waitlist' : 'analytics'}
+          initialTab={(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('openSocial') === 'true') ? 'campaigns' : (hiddenAdminAccess ? 'waitlist' : 'analytics')}
         />
       )}
     </div>
