@@ -21,7 +21,7 @@ const WidgetsDrawer: React.FC = () => {
         <div className="bg-slate-800 p-3 rounded">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-slate-100 font-medium">HIPAA Patient Intake Form Builder</div>
+              <div className="text-slate-100 font-medium">PDPL Patient Intake Form Builder</div>
               <div className="text-sm text-slate-300">Preview: secure intake with consent toggles and AES-256 labels.</div>
             </div>
             <div className="text-emerald-300">Form Preview</div>

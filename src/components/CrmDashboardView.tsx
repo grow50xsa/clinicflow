@@ -286,7 +286,7 @@ export default function CrmDashboardView({
 
   // ─── NEW: Audit Log State ────────────────────────────────────────────────────
   const [auditLog, setAuditLog] = useState<AuditEntry[]>([
-    { id: 'al-1', timestamp: '2026-06-06 15:30:12', operator: 'System', category: 'AES-256 KEY ROTATED', summary: 'Database telemetry encryption keys rotated automatically for Patient HIPAA compliance.' },
+    { id: 'al-1', timestamp: '2026-06-06 15:30:12', operator: 'System', category: 'AES-256 KEY ROTATED', summary: 'Database telemetry encryption keys rotated automatically for Patient SDAIA compliance.' },
     { id: 'al-2', timestamp: '2026-06-06 15:20:45', operator: 'Dr. Sophia Lin', category: 'ACCESSED PATIENT DOSSIER', summary: 'Dr. Sophia Lin accessed medical files and WhatsApp records for Yasmine Al-Saud.' },
     { id: 'al-3', timestamp: '2026-06-06 14:15:32', operator: 'ClinicFlow AI System', category: 'LEAD INGESTED', summary: 'Ingested lead Amira Al-Faisal from Riyadh Web Contact Form (Token CF-TOK-INV-992).' },
     { id: 'al-4', timestamp: '2026-06-06 13:44:01', operator: 'Reception', category: 'APPOINTMENT CONFIRMED', summary: 'Appointment confirmed for Sultan Al-Harbi, Metal Braces Force Adjustment, 2026-06-02 10:00.' },
@@ -612,9 +612,9 @@ export default function CrmDashboardView({
             <NavButton tab="spoc" icon={MessageSquare} label="My Leads" badge={newSpocCount > 0 ? `${newSpocCount} New` : spocLeads.length} badgeColor={newSpocCount > 0 ? 'amber' : 'slate'} />
             <NavButton tab="campaigns" icon={Sparkles} label="Create Campaigns" badge={`${draftPostsCount} Drafts`} badgeColor="emerald" />
             <NavButton tab="social" icon={Share2} label="Social Network Connections" badge="Manage" />
-            <NavButton tab="pipeline" icon={BarChart2} label="HIPAA Leads Pipeline" badge={`${pipelineLeads.length} Leads`} />
+            <NavButton tab="pipeline" icon={BarChart2} label="PDPL Leads Pipeline" badge={`${pipelineLeads.length} Leads`} />
             <NavButton tab="widgets" icon={Globe} label="Drop-In Widgets" badge="3 Previews" />
-            <NavButton tab="audit" icon={ShieldCheck} label="HIPAA Audit Trail" badge="Live" badgeColor="emerald" />
+            <NavButton tab="audit" icon={ShieldCheck} label="SDAIA Compliance Log" badge="Live" badgeColor="emerald" />
           </div>
 
           {/* Compliance box */}
@@ -660,13 +660,13 @@ export default function CrmDashboardView({
                 {([
                   ['SPOC Lead Feed', 'Single point of conversion consolidating WhatsApp, web form, SMS and GBP leads into one unified feed.', 'Reception', 'bg-emerald-50 border-emerald-200 text-emerald-700', 'bg-emerald-950/40 border-emerald-700/40 text-emerald-400'],
                   ['HITL Campaigns Engine', 'Human-in-the-loop AI campaign drafting with doctor approval before any content publishes.', 'Doctor', 'bg-sky-50 border-sky-200 text-sky-700', 'bg-sky-950/40 border-sky-700/40 text-sky-400'],
-                  ['HIPAA Leads Pipeline', 'AES-256 encrypted Kanban pipeline tracking leads from inquiry to converted active patients.', 'Operations', 'bg-indigo-50 border-indigo-200 text-indigo-700', 'bg-indigo-950/40 border-indigo-700/40 text-indigo-400'],
+                  ['PDPL Leads Pipeline', 'AES-256 encrypted Kanban pipeline tracking leads from inquiry to converted active patients.', 'Operations', 'bg-indigo-50 border-indigo-200 text-indigo-700', 'bg-indigo-950/40 border-indigo-700/40 text-indigo-400'],
                   ['Appointments Scheduler', 'Convert qualified leads into scheduled visits with automated reminders and confirmation logs.', 'Reception', 'bg-amber-50 border-amber-200 text-amber-700', 'bg-amber-950/40 border-amber-700/40 text-amber-400'],
                   ['Patient Self-Intake', 'Collect consent, symptoms, visit goals, and preparation notes before arrival.', 'Nurse', 'bg-rose-50 border-rose-200 text-rose-700', 'bg-rose-950/40 border-rose-700/40 text-rose-400'],
                   ['Revenue Attribution', 'Connect channel, campaign, appointment, and payment data for accounts review.', 'Accounts', 'bg-violet-50 border-violet-200 text-violet-700', 'bg-violet-950/40 border-violet-700/40 text-violet-400'],
                   ['Automation Triggers', 'Send follow-ups after missed calls, completed visits, or inactive patient windows.', 'Marketing', 'bg-cyan-50 border-cyan-200 text-cyan-700', 'bg-cyan-950/40 border-cyan-700/40 text-cyan-400'],
                   ['Drop-In Widgets & API', 'Embed intake, chat, and lead forms while exposing controlled integration endpoints.', 'Technical', 'bg-teal-50 border-teal-200 text-teal-700', 'bg-teal-950/40 border-teal-700/40 text-teal-400'],
-                  ['HIPAA Audit Trail', 'Immutable activity log monitoring database modifications, user views, and campaign launches.', 'Compliance', 'bg-slate-100 border-slate-300 text-slate-700', 'bg-slate-800/60 border-slate-600/40 text-slate-400'],
+                  ['SDAIA Compliance Log', 'Immutable activity log monitoring database modifications, user views, and campaign launches.', 'Compliance', 'bg-slate-100 border-slate-300 text-slate-700', 'bg-slate-800/60 border-slate-600/40 text-slate-400'],
                 ] as [string, string, string, string, string][]).map(([name, description, owner, lightClass, darkClass]) => (
                   <section key={name} className={`rounded-2xl border p-5 shadow-sm ${theme === 'dark' ? darkClass : lightClass}`}>
                     <div className="flex items-start justify-between gap-4">
@@ -985,7 +985,7 @@ export default function CrmDashboardView({
                       <div className="flex items-center justify-between mb-3">
                         <span className={`text-[9px] font-mono font-bold uppercase tracking-widest ${theme === 'dark' ? 'text-slate-500' : 'text-slate-600'}`}>SECURE OUTGOING DISPATCH RESPONSE</span>
                         <select className={`text-[10px] px-3 py-1.5 rounded-lg border font-mono cursor-pointer focus:outline-none ${theme === 'dark' ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-                          <option>Insert HIPAA Response Templates...</option>
+                          <option>Insert PDPL Response Templates...</option>
                           <option>General Inquiry Response</option>
                           <option>Appointment Confirmation</option>
                           <option>Insurance Coverage Reply</option>
@@ -1394,12 +1394,12 @@ export default function CrmDashboardView({
             <div className="space-y-6 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className={`text-2xl font-bold font-display ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>HIPAA Secure Leads Pipeline</h2>
-                  <p className={`text-xs font-normal mt-0.5 ${theme === 'dark' ? 'text-slate-300' : 'text-slate-500'}`}>AES-256 data-at-rest encrypted pipeline. Prospective patient dossiers segmented through operational clinic stages.</p>
+                  <h2 className={`text-2xl font-bold font-display ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>PDPL Compliant Patient Acquisition Pipeline</h2>
+                  <p className={`text-xs font-normal mt-0.5 ${theme === 'dark' ? 'text-slate-300' : 'text-slate-500'}`}>SDAIA-compliant data-at-rest encrypted pipeline. Prospective patient dossiers segmented locally in accordance with Saudi national data residency laws.</p>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-700 rounded-full text-xs font-mono font-bold text-slate-400 shrink-0">
                   <Lock className="w-3.5 h-3.5 text-teal-400" />
-                  AES-256 TELEMETRY ACTIVE
+                  SDAIA DATA RESIDENCY ACTIVE
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -1454,7 +1454,7 @@ export default function CrmDashboardView({
                 <p className={`text-xs font-normal mt-0.5 ${theme === 'dark' ? 'text-slate-300' : 'text-slate-500'}`}>Embeddable code generator utility. Test how ClinicFlow widgets respond when installed on target practice portals.</p>
               </div>
               <div className={`flex items-center gap-0 border-b ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
-                {[{ key: 'sms', label: '💬 2-Way SMS Anchor Bubble' }, { key: 'intake', label: '📋 HIPAA Patient Intake Builder' }, { key: 'bmi', label: '⚖️ Aesthetic BMI Calculator' }].map(t => (
+                {[{ key: 'sms', label: '💬 2-Way SMS Anchor Bubble' }, { key: 'intake', label: '📋 PDPL Patient Intake Builder' }, { key: 'bmi', label: '⚖️ Aesthetic BMI Calculator' }].map(t => (
                   <button key={t.key} onClick={() => setWidgetSubTab(t.key as any)} className={`px-4 py-3 text-[10.5px] font-bold tracking-wider uppercase font-mono border-b-2 transition-all -mb-px cursor-pointer ${widgetSubTab === t.key ? 'border-teal-500 text-teal-500' : `border-transparent ${theme === 'dark' ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'}`}`}>{t.label}</button>
                 ))}
               </div>
@@ -1491,7 +1491,7 @@ export default function CrmDashboardView({
 </iframe>`}</pre>
                       <div className={`p-4 rounded-xl border text-[10px] font-mono ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
                         <div className="font-bold text-slate-300 mb-1">Security Notes:</div>
-                        <div>• HIPAA-compliant TLS 1.3 encryption in transit</div>
+                        <div>• SDAIA-compliant TLS 1.3 encryption in transit</div>
                         <div>• AES-256 data-at-rest in Riyadh data cluster</div>
                         <div>• Saudi PDPL Article 18 consent flow included</div>
                       </div>
@@ -1551,7 +1551,7 @@ export default function CrmDashboardView({
                     <div className={`rounded-xl p-5 space-y-4 border ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-slate-100 border-slate-200'}`}>
                       <div>
                         <h4 className={`font-bold text-sm mb-1 ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Secure Intake Form Template Builder</h4>
-                        <p className={`text-[10px] ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Select which HIPAA-compliant dossier elements to include on the patient consent form.</p>
+                        <p className={`text-[10px] ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Select which SDAIA-compliant dossier elements to include on the patient consent form.</p>
                       </div>
                       <div className="space-y-3">
                         {['Demographics Dossier', 'Saudi National ID / Iqama Upload', 'Insurance Card Scanner (Tawuniya / Bupa)', 'Clinical Consent Signature (e-Sign)', 'Medical History Form', 'Allergy & Medication Declarations'].map(field => (
@@ -1599,7 +1599,7 @@ export default function CrmDashboardView({
             <div className="space-y-6 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className={`text-2xl font-bold font-display ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>HIPAA Compliance Audit Trail</h2>
+                  <h2 className={`text-2xl font-bold font-display ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>SDAIA Compliance Log</h2>
                   <p className={`text-xs font-normal mt-0.5 ${theme === 'dark' ? 'text-slate-300' : 'text-slate-500'}`}>Immutable activity log monitoring clinical database modifications, user telemetry views, and campaign launches.</p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1718,11 +1718,11 @@ export default function CrmDashboardView({
                     {[
                       ['SPOC Lead Feed', 'Unifies inquiries from website, WhatsApp, SMS and Google Business into one queue.'],
                       ['HITL Campaigns Engine', 'AI-drafts campaigns. Doctor reviews and approves before any content reaches patients.'],
-                      ['HIPAA Leads Pipeline', 'AES-256 encrypted Kanban tracking leads from first inquiry to converted active patient.'],
+                      ['PDPL Leads Pipeline', 'AES-256 encrypted Kanban tracking leads from first inquiry to converted active patient.'],
                       ['Appointments', 'Shows booked services, dates, doctors, status, and confirmation actions.'],
                       ['Patient Intake', 'Collects pre-visit answers so staff know what the patient needs before arrival.'],
                       ['Embeddable Widgets', 'SMS anchor, intake form, and BMI calculator widgets with code generator.'],
-                      ['HIPAA Audit Trail', 'Immutable log of all actions taken on patient data, campaigns, and system events.'],
+                      ['SDAIA Compliance Log', 'Immutable log of all actions taken on patient data, campaigns, and system events.'],
                       ['API Docs', 'Explains how ClinicFlow connects to external CRMs and clinic systems.'],
                     ].map(([name, body]) => (
                       <div key={name} className={`rounded-xl border px-4 py-3 ${theme === 'dark' ? 'border-slate-800 bg-slate-800/50' : 'border-slate-100 bg-slate-50'}`}>

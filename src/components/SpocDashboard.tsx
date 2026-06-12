@@ -15,7 +15,7 @@ const SpocDashboard: React.FC = () => {
     <div className="bg-slate-900 p-4 rounded">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-slate-100">SPOC Lead Feed</h2>
-        <div className="text-sm text-slate-300">Secure · HIPAA-aware · AES-256 at rest <Lock className="inline-block ml-2" size={14} /></div>
+        <div className="text-sm text-slate-300">Secure · SDAIA-aware · AES-256 at rest <Lock className="inline-block ml-2" size={14} /></div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">

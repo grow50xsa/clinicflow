@@ -25,7 +25,7 @@ const CrmPipelineView: React.FC = () => {
 
   return (
     <div className="bg-slate-900 p-4 rounded">
-      <h2 className="text-lg font-semibold text-slate-100 mb-3">HIPAA CRM Pipeline</h2>
+      <h2 className="text-lg font-semibold text-slate-100 mb-3">PDPL CRM Pipeline</h2>
       <div className="grid grid-cols-4 gap-3">
         {columns.map(col => (
           <div key={col.stage} className="bg-slate-800 p-2 rounded">
