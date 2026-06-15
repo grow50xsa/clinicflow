@@ -60,12 +60,16 @@ const sections = [
   'Platform Sections',
   'Roles',
   'Analytics',
+  'Payments',
+  'Social Networks',
+  'Saudi CRMs',
   'Social CRM',
   'Patient Intake',
   'Social Publishing',
   'Automation Triggers',
   'Help',
-  'Webhooks'
+  'Webhooks',
+  'HL7 FHIR Standards'
 ];
 
 const sharedErrorExamples: Record<string, string> = {
@@ -219,36 +223,155 @@ const endpoints: EndpointDoc[] = [
 }`
   },
   {
+    id: 'family-link',
+    section: 'Social CRM',
+    title: 'Link family dependent',
+    method: 'POST',
+    path: '/v1/patients/{patientId}/family/link',
+    description: 'Links a dependent family member to a family head person (guardian) for shared scheduling, billing, and record delegation.',
+    security: 'Requires family:write scope.',
+    owner: 'Reception',
+    demoScreen: 'Social CRM Core',
+    params: [
+      { name: 'patientId', type: 'Path', required: true, description: 'ID of the head person (family head).', defaultValue: 'patient_1001' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    bodyType: 'application/json',
+    bodyExample: `{
+  "dependentId": "patient_1002",
+  "relationship": "Child",
+  "allowRecordSharing": true,
+  "consentAccepted": true
+}`,
+    responseExample: `{
+  "success": true,
+  "familyHeadId": "patient_1001",
+  "dependentId": "patient_1002",
+  "relationship": "Child",
+  "allowRecordSharing": true,
+  "status": "Linked"
+}`
+  },
+  {
+    id: 'family-list',
+    section: 'Social CRM',
+    title: 'List family members',
+    method: 'GET',
+    path: '/v1/patients/{patientId}/family',
+    description: 'Retrieves all dependent family members linked to a patient head person (or details of the head person if calling for a dependent).',
+    security: 'Requires family:read scope.',
+    owner: 'Reception',
+    demoScreen: 'Social CRM Core',
+    params: [
+      { name: 'patientId', type: 'Path', required: true, description: 'Patient ID (can be head person or dependent).', defaultValue: 'patient_1001' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{
+  "isFamilyHead": true,
+  "headPerson": {
+    "id": "patient_1001",
+    "name": "Sarah Al-Qahtani"
+  },
+  "dependents": [
+    {
+      "id": "patient_1002",
+      "name": "Fahad Al-Qahtani",
+      "relationship": "Child",
+      "allowRecordSharing": true,
+      "dateOfBirth": "2018-04-12"
+    }
+  ]
+}`
+  },
+  {
     id: 'roles',
     section: 'Roles',
-    title: 'List demo roles',
+    title: 'List admin and platform roles',
     method: 'GET',
     path: '/v1/demo/roles',
-    status: 'NEW',
-    description: 'Returns the same role switcher options shown next to the clinic selector in the demo.',
+    status: 'UPDATED',
+    description: 'Returns the multi-tenant role matrix, detailing permissions for Brands, Merchants, Branches, Clinics, Providers, and Government auditors.',
     security: 'Bearer API key is required.',
     owner: 'All Teams',
     demoScreen: 'Top Role Selector',
     params: [{ name: 'locale', type: 'Query', description: 'Response language.', defaultValue: 'en' }],
     responseExample: `{
-  "data": [
-    { "id": "reception", "label": "Reception", "defaultSection": "Social CRM Core" },
-    { "id": "doctor", "label": "Doctor", "defaultSection": "Social Scheduled Posts" },
-    { "id": "nurse", "label": "Nurse", "defaultSection": "Patient Self-Intake Form" },
-    { "id": "accounts", "label": "Accounts", "defaultSection": "Clinic Math & Scheduler" },
-    { "id": "marketing", "label": "Marketing", "defaultSection": "Marketing Triggers" },
-    { "id": "owner", "label": "Clinic Owner", "defaultSection": "Platform Sections" }
+  "roles": [
+    {
+      "id": "brand_owner",
+      "label": "Brand Owner (Merchant)",
+      "scope": "global",
+      "description": "Full access to financial analytics and logs across all physical clinic branches.",
+      "permissions": ["analytics:read", "billing:write", "branches:manage"]
+    },
+    {
+      "id": "clinic_manager",
+      "label": "Clinic Branch Manager",
+      "scope": "branch",
+      "description": "Manages operational tools, patient queues, and staff assignments for a single branch clinic.",
+      "permissions": ["patients:read", "appointments:write", "staff:manage"]
+    },
+    {
+      "id": "provider_doctor",
+      "label": "Healthcare Provider (Doctor)",
+      "scope": "branch",
+      "description": "Performs medical consultations, notes, and updates patient clinical files.",
+      "permissions": ["patients:read", "intake:write", "clinical:write"]
+    },
+    {
+      "id": "receptionist",
+      "label": "Clinic Receptionist",
+      "scope": "branch",
+      "description": "Registers walk-in patient files, schedules appointments, and handles messaging status notifications.",
+      "permissions": ["patients:read", "patients:write", "appointments:write", "family:write"]
+    },
+    {
+      "id": "compliance_auditor",
+      "label": "Government Compliance Auditor",
+      "scope": "global_restricted",
+      "description": "MOH and regulatory audit accounts, checking data residency, patient logs, and access audit records.",
+      "permissions": ["audit:read", "compliance:verify"]
+    }
   ]
 }`,
     responseExamples: {
       '200': `{
-  "data": [
-    { "id": "reception", "label": "Reception", "defaultSection": "Social CRM Core" },
-    { "id": "doctor", "label": "Doctor", "defaultSection": "Social Scheduled Posts" },
-    { "id": "nurse", "label": "Nurse", "defaultSection": "Patient Self-Intake Form" },
-    { "id": "accounts", "label": "Accounts", "defaultSection": "Clinic Math & Scheduler" },
-    { "id": "marketing", "label": "Marketing", "defaultSection": "Marketing Triggers" },
-    { "id": "owner", "label": "Clinic Owner", "defaultSection": "Platform Sections" }
+  "roles": [
+    {
+      "id": "brand_owner",
+      "label": "Brand Owner (Merchant)",
+      "scope": "global",
+      "description": "Full access to financial analytics and logs across all physical clinic branches.",
+      "permissions": ["analytics:read", "billing:write", "branches:manage"]
+    },
+    {
+      "id": "clinic_manager",
+      "label": "Clinic Branch Manager",
+      "scope": "branch",
+      "description": "Manages operational tools, patient queues, and staff assignments for a single branch clinic.",
+      "permissions": ["patients:read", "appointments:write", "staff:manage"]
+    },
+    {
+      "id": "provider_doctor",
+      "label": "Healthcare Provider (Doctor)",
+      "scope": "branch",
+      "description": "Performs medical consultations, notes, and updates patient clinical files.",
+      "permissions": ["patients:read", "intake:write", "clinical:write"]
+    },
+    {
+      "id": "receptionist",
+      "label": "Clinic Receptionist",
+      "scope": "branch",
+      "description": "Registers walk-in patient files, schedules appointments, and handles messaging status notifications.",
+      "permissions": ["patients:read", "patients:write", "appointments:write", "family:write"]
+    },
+    {
+      "id": "compliance_auditor",
+      "label": "Government Compliance Auditor",
+      "scope": "global_restricted",
+      "description": "MOH and regulatory audit accounts, checking data residency, patient logs, and access audit records.",
+      "permissions": ["audit:read", "compliance:verify"]
+    }
   ]
 }`,
       ...sharedErrorExamples
@@ -291,6 +414,52 @@ const endpoints: EndpointDoc[] = [
   "moduleEnabled": true
 }`
     }
+  },
+  // New endpoints
+  {
+    id: 'payment-gateways',
+    section: 'Payments',
+    title: 'List payment gateways',
+    method: 'GET',
+    path: '/v1/payments/gateways',
+    description: 'Returns the configured payment gateway options such as STC Pay, Stripe, PayTabs, Tap, and others.',
+    security: 'Requires payments read scope.',
+    owner: 'Finance',
+    demoScreen: 'Payments Overview',
+    params: [
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{\n  "gateways": [\n    { "id": "stc_pay", "name": "STC Pay" },\n    { "id": "stripe", "name": "Stripe" },\n    { "id": "paytabs", "name": "PayTabs" },\n    { "id": "tap", "name": "Tap" }\n  ]\n}`,
+  },
+  {
+    id: 'social-networks',
+    section: 'Social Networks',
+    title: 'List supported social networks',
+    method: 'GET',
+    path: '/v1/social/networks',
+    description: 'Provides a list of social network integrations available (Instagram, TikTok, YouTube, Snapchat).',
+    security: 'Requires social publishing read scope.',
+    owner: 'Marketing',
+    demoScreen: 'Social Networks Overview',
+    params: [
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{\n  "networks": [\n    { "id": "instagram", "name": "Instagram" },\n    { "id": "tiktok", "name": "TikTok" },\n    { "id": "youtube", "name": "YouTube" },\n    { "id": "snapchat", "name": "Snapchat" }\n  ]\n}`,
+  },
+  {
+    id: 'saudi-crms',
+    section: 'Saudi CRMs',
+    title: 'List Saudi clinic CRM integrations',
+    method: 'GET',
+    path: '/v1/crm/saudi',
+    description: 'Enumerates the Saudi-specific CRM sync services used by the platform.',
+    security: 'Requires crm read scope.',
+    owner: 'Operations',
+    demoScreen: 'Saudi CRM Overview',
+    params: [
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{\n  "crms": [\n    { "id": "crm1", "name": "CRM Alpha" },\n    { "id": "crm2", "name": "CRM Beta" }\n  ]\n}`,
   },
   {
     id: 'patients',
@@ -649,6 +818,199 @@ const endpoints: EndpointDoc[] = [
   "hint": "Use PATCH /v1/webhooks/endpoints/{id} to update the existing registration."
 }`
     }
+  },
+  {
+    id: 'fhir-patient-list',
+    section: 'HL7 FHIR Standards',
+    title: 'Search/List Patients',
+    method: 'GET',
+    path: '/fhir/Patient',
+    description: 'Searches patient resources on the database and returns an HL7 FHIR Bundle containing Patient resource payloads matching filter criteria.',
+    security: 'Bearer API key and X-Clinic-Id are required.',
+    owner: 'All Clinicians',
+    demoScreen: 'HL7 FHIR Patient Registry',
+    params: [
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' },
+      { name: 'gender', type: 'Query', description: 'Filter by gender (male | female).' }
+    ],
+    responseExample: `{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "total": 1,
+  "entry": [
+    {
+      "fullUrl": "https://api.clinicflow.sa/fhir/Patient/p1",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p1",
+        "active": true,
+        "name": [
+          { "use": "official", "text": "Yasmine Al-Saud" }
+        ],
+        "telecom": [
+          { "system": "phone", "value": "+966 50 123 4567", "use": "mobile" }
+        ],
+        "gender": "female",
+        "birthDate": "1998-01-01",
+        "address": [
+          { "use": "home", "city": "Riyadh", "country": "SA" }
+        ]
+      }
+    }
+  ]
+}`
+  },
+  {
+    id: 'fhir-patient-get',
+    section: 'HL7 FHIR Standards',
+    title: 'Read Patient Resource',
+    method: 'GET',
+    path: '/fhir/Patient/{id}',
+    description: 'Retrieves a single Patient resource representation in HL7 FHIR format by patient UUID.',
+    security: 'Bearer API key and X-Clinic-Id are required.',
+    owner: 'All Clinicians',
+    demoScreen: 'HL7 FHIR Patient Registry',
+    params: [
+      { name: 'id', type: 'Path', required: true, description: 'Patient UUID.', defaultValue: 'p1' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{
+  "resourceType": "Patient",
+  "id": "p1",
+  "active": true,
+  "name": [
+    { "use": "official", "text": "Yasmine Al-Saud" }
+  ],
+  "telecom": [
+    { "system": "phone", "value": "+966 50 123 4567", "use": "mobile" },
+    { "system": "email", "value": "yasmine.saud@gmail.sa", "use": "home" }
+  ],
+  "gender": "female",
+  "birthDate": "1998-01-01",
+  "address": [
+    { "use": "home", "city": "Riyadh", "country": "SA" }
+  ]
+}`
+  },
+  {
+    id: 'fhir-patient-create',
+    section: 'HL7 FHIR Standards',
+    title: 'Create Patient Resource',
+    method: 'POST',
+    path: '/fhir/Patient',
+    description: 'Creates a new patient profile using a standard incoming HL7 FHIR Patient resource payload. Performs internal relational schema mapping automatically.',
+    security: 'Requires patients write scope.',
+    owner: 'Receptionist',
+    demoScreen: 'HL7 FHIR Patient Registry',
+    params: [
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    bodyType: 'application/json',
+    bodyExample: `{
+  "resourceType": "Patient",
+  "active": true,
+  "name": [
+    { "use": "official", "text": "Khaled Al-Ghamdi" }
+  ],
+  "telecom": [
+    { "system": "phone", "value": "+966 50 111 2222" }
+  ],
+  "gender": "male",
+  "birthDate": "1994-05-12",
+  "address": [
+    { "city": "Riyadh" }
+  ]
+}`,
+    responseExample: `{
+  "success": true,
+  "resourceType": "Patient",
+  "id": "patient_fhir_987",
+  "name": [
+    { "text": "Khaled Al-Ghamdi" }
+  ],
+  "telecom": [
+    { "system": "phone", "value": "+966 50 111 2222" }
+  ],
+  "gender": "male"
+}`
+  },
+  {
+    id: 'fhir-appointment-get',
+    section: 'HL7 FHIR Standards',
+    title: 'Read Appointment Resource',
+    method: 'GET',
+    path: '/fhir/Appointment/{id}',
+    description: 'Retrieves a single HL7 FHIR Appointment resource representing a patient booking slot.',
+    security: 'Bearer API key and X-Clinic-Id are required.',
+    owner: 'Receptionist',
+    demoScreen: 'HL7 FHIR Appointment Registry',
+    params: [
+      { name: 'id', type: 'Path', required: true, description: 'Appointment ID.', defaultValue: 'app1' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{
+  "resourceType": "Appointment",
+  "id": "app1",
+  "status": "booked",
+  "description": "Room 102 (Aesthetic Wing)",
+  "start": "2026-05-29T18:00:00+03:00",
+  "end": "2026-05-29T18:30:00+03:00",
+  "serviceType": [
+    {
+      "text": "Hollywood Smile Adjustment",
+      "coding": [
+        { "system": "http://snomed.info/sct", "display": "Hollywood Smile Adjustment" }
+      ]
+    }
+  ],
+  "participant": [
+    { "actor": { "reference": "Patient/p1", "display": "Yasmine Al-Saud" }, "status": "accepted" },
+    { "actor": { "reference": "Practitioner/dr._sarah_al-ahmad", "display": "Dr. Sarah Al-Ahmad" }, "status": "accepted" }
+  ]
+}`
+  },
+  {
+    id: 'fhir-encounter-get',
+    section: 'HL7 FHIR Standards',
+    title: 'Read Encounter Resource',
+    method: 'GET',
+    path: '/fhir/Encounter/{id}',
+    description: 'Retrieves a single clinical Encounter resource representing a treatment visit history.',
+    security: 'Bearer API key and X-Clinic-Id are required.',
+    owner: 'Nurse',
+    demoScreen: 'HL7 FHIR Encounter Registry',
+    params: [
+      { name: 'id', type: 'Path', required: true, description: 'Visit/Encounter ID.', defaultValue: 'v1_1' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant ID.', defaultValue: 'riyadh_dental' }
+    ],
+    responseExample: `{
+  "resourceType": "Encounter",
+  "id": "v1_1",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "AMB",
+    "display": "ambulatory"
+  },
+  "subject": {
+    "reference": "Patient/p1",
+    "display": "Yasmine Al-Saud"
+  },
+  "participant": [
+    {
+      "individual": {
+        "reference": "Practitioner/dr._sarah_al-ahmad",
+        "display": "Dr. Sarah Al-Ahmad"
+      }
+    }
+  ],
+  "period": {
+    "start": "2026-02-15T09:00:00+03:00"
+  },
+  "reasonCode": [
+    { "text": "Detailed diagnostic, discussed veneers and whitening packages." }
+  ]
+}`
   }
 ];
 
@@ -705,56 +1067,82 @@ const basicDocs: EndpointDoc[] = [
   {
     id: 'authentication',
     section: 'Authentication',
-    title: 'Authentication',
+    title: 'APISIX & Logto Security Strategy',
     method: 'GET',
     path: '/v1/docs/authentication',
     status: 'UPDATED',
-    description: 'Explains the required authorization header, clinic tenant header, and scope model used by every ClinicFlow module.',
-    security: 'All module endpoints require Authorization: Bearer <api_key>. Clinic-specific endpoints also require X-Clinic-Id.',
+    description: 'Explains the APISIX Gateway JWT validation system verified dynamically via Logto dynamic JWKS token endpoints.',
+    security: 'All module endpoints route via APISIX and require Bearer tokens derived from Logto OAuth grants.',
     owner: 'Developers',
     demoScreen: 'API Documentation Portal',
     params: [
-      { name: 'Authorization', type: 'Header', required: true, description: 'Bearer token for the calling integration.', defaultValue: 'Bearer demo_api_key_123' },
-      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Clinic tenant boundary.', defaultValue: 'riyadh_dental' }
+      { name: 'Authorization', type: 'Header', required: true, description: 'Logto JWT token.', defaultValue: 'Bearer demo_api_key_123' },
+      { name: 'X-Clinic-Id', type: 'Header', required: true, description: 'Tenant clinic boundary identifier.', defaultValue: 'riyadh_dental' }
     ],
     responseExample: `{
-  "scheme": "Bearer",
-  "headers": {
-    "Authorization": "Bearer <api_key>",
-    "X-Clinic-Id": "clinic tenant id"
+  "apiGateway": "Apache APISIX / 3.x",
+  "identityProvider": "Logto Auth Core",
+  "integrationDetails": {
+    "jwksUri": "https://auth.clinicflow.ai/oidc/jwks",
+    "tokenIntrospectionSupported": true,
+    "jwtValidationPluginEnabled": true
   },
-  "scopes": [
-    "analytics:read",
-    "patients:read",
-    "appointments:write",
-    "intake:write",
-    "publishing:write",
-    "triggers:edit",
-    "webhooks:admin"
-  ]
+  "tokenClaims": {
+    "iss": "https://auth.clinicflow.ai/oidc",
+    "sub": "user_naseem_123",
+    "aud": "https://api.clinicflow.ai",
+    "exp": 1780304522,
+    "client_id": "clinicflow_dashboard_app",
+    "scopes": [
+      "patients:read",
+      "patients:write",
+      "appointments:write",
+      "family:read",
+      "family:write",
+      "analytics:read",
+      "intake:write"
+    ],
+    "roles": [
+      "receptionist",
+      "clinic_manager"
+    ]
+  }
 }`,
     responseExamples: {
       '200': `{
-  "scheme": "Bearer",
-  "headers": {
-    "Authorization": "Bearer <api_key>",
-    "X-Clinic-Id": "clinic tenant id"
+  "apiGateway": "Apache APISIX / 3.x",
+  "identityProvider": "Logto Auth Core",
+  "integrationDetails": {
+    "jwksUri": "https://auth.clinicflow.ai/oidc/jwks",
+    "tokenIntrospectionSupported": true,
+    "jwtValidationPluginEnabled": true
   },
-  "scopes": [
-    "analytics:read",
-    "patients:read",
-    "appointments:write",
-    "intake:write",
-    "publishing:write",
-    "triggers:edit",
-    "webhooks:admin"
-  ]
+  "tokenClaims": {
+    "iss": "https://auth.clinicflow.ai/oidc",
+    "sub": "user_naseem_123",
+    "aud": "https://api.clinicflow.ai",
+    "exp": 1780304522,
+    "client_id": "clinicflow_dashboard_app",
+    "scopes": [
+      "patients:read",
+      "patients:write",
+      "appointments:write",
+      "family:read",
+      "family:write",
+      "analytics:read",
+      "intake:write"
+    ],
+    "roles": [
+      "receptionist",
+      "clinic_manager"
+    ]
+  }
 }`,
       ...sharedErrorExamples,
       '401': `{
   "error": "unauthorized",
-  "message": "The provided API key is invalid or has been revoked.",
-  "hint": "Generate a new key from the ClinicFlow developer settings page."
+  "message": "The provided Bearer token is expired or its signature verification failed against Logto JWKS endpoint.",
+  "hint": "Request a fresh access token from the OAuth authorization server."
 }`
     }
   },

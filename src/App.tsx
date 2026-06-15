@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import PresentationView from './components/PresentationView';
+import InfrastructurePresentation from './components/InfrastructurePresentation';
 import CrmDashboardView from './components/CrmDashboardView';
 import ApiDocsView from './components/ApiDocsView';
 import { 
@@ -15,6 +16,7 @@ import {
   getInitialAppointmentsForClinic
 } from './data/mockData';
 import { PatientCRM, ScheduledPost, MarketingTrigger, ClinicWaitlistLead, Appointment } from './types';
+import HakeemAssistant from './components/HakeemAssistant';
 
 export default function App() {
   const isApiDocsRoute = () => {
@@ -69,8 +71,17 @@ export default function App() {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const isInfrastructureRoute = () => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.toLowerCase().replace(/\/$/, '') === '/infrastructure';
+  };
+
   if (isApiDocsRoute()) {
     return <ApiDocsView theme={theme} toggleTheme={toggleTheme} />;
+  }
+
+  if (isInfrastructureRoute()) {
+    return <InfrastructurePresentation theme={theme} toggleTheme={toggleTheme} />;
   }
 
   // Navigation mode: 'presentation' or 'demo'
@@ -93,6 +104,7 @@ export default function App() {
     if (typeof window === 'undefined') return 'ClinicFlow - Explained';
     const path = window.location.pathname.toLowerCase().replace(/\/$/, '');
     if (path === '/api-docs') return 'ClinicFlow - API Docs';
+    if (path === '/infrastructure') return 'ClinicFlow - Infrastructure';
     const params = new URLSearchParams(window.location.search);
     return params.get('demo') === 'true' ? 'ClinicFlow - Interactive Demo' : 'ClinicFlow - Explained';
   };
@@ -317,6 +329,7 @@ export default function App() {
           initialTab={(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('openSocial') === 'true') ? 'campaigns' : (hiddenAdminAccess ? 'waitlist' : 'analytics')}
         />
       )}
+      <HakeemAssistant />
     </div>
   );
 }

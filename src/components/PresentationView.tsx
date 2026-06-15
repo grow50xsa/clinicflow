@@ -782,52 +782,150 @@ export default function PresentationView({
       </section>
       )}
 
-      {/* Payment Gateways Support */}
+      {/* Integrations (Payments, Socials, CRMs) Support */}
       {(presentationMode === 'scroll' || currentSlide === 7) && (
         <section id="slide-sec-7" className="py-20 bg-slate-950 border-b border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 px-3 py-1 rounded-full font-mono">
-              INTEGRATIONS
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 font-display text-white">
-              Seamlessly supporting Saudi payment gateways.
-            </h2>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          
+          {/* Row 1: Payments */}
+          <div>
+            <div className="max-w-3xl mb-8">
+              <span className="text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 border border-emerald-400/20 px-3 py-1 rounded-full font-mono">
+                PAYMENTS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 font-display text-white">
+                Supporting Saudi Payment Gateways (SAMA & Mada)
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">1. Moyasar</div>
+                <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Developer-First gateway</div>
+                <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
+                  RESTful APIs, sandboxes, modern SDKs. Compatible with Mada, Apple Pay.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">2. PayTabs</div>
+                <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Marketplaces & Splits</div>
+                <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
+                  Strength in multi-vendor marketplace splits, invoice payments. Fully SAMA level 1 compliant.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">3. Tap Payments</div>
+                <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Regional GCC scale</div>
+                <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
+                  Unified checkout for expansion across KSA, UAE, and GCC regions. SAMA licensed.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">4. HyperPay</div>
+                <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Enterprise compliance</div>
+                <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
+                  Fast processing, custom billing integrations, SAMA/PCI-DSS certified.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
-              <div className="font-bold text-white text-base font-display">1. Moyasar</div>
-              <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Developer-First gateway</div>
-              <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
-                Focuses heavily on Clean RESTful APIs, excellent developer sandboxes, modern SDKs. Compatible with Mada, Apple Pay.
-              </p>
+          {/* Row 2: Social Channels */}
+          <div>
+            <div className="max-w-3xl mb-8">
+              <span className="text-xs font-semibold tracking-wider text-sky-400 uppercase bg-sky-500/10 border border-sky-400/20 px-3 py-1 rounded-full font-mono">
+                SOCIAL MEDIA
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 font-display text-white">
+                Direct Social & Chat Sync (Interactive Demo Channels)
+              </h2>
             </div>
 
-            <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
-              <div className="font-bold text-white text-base font-display">2. PayTabs</div>
-              <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Marketplaces & Orchestration</div>
-              <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
-                Strength in multi-vendor marketplace splits, invoice-based payments. Fully compliant with SAMA regulatory standard level 1.
-              </p>
-            </div>
-
-            <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
-              <div className="font-bold text-white text-base font-display">3. Tap Payments</div>
-              <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Regional GCC scale</div>
-              <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
-                Unified checkout for expansion across Saudi Arabia, UAE, and other Gulf regions. Fully SAMA/Central Bank licensed.
-              </p>
-            </div>
-
-            <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
-              <div className="font-bold text-white text-base font-display">4. HyperPay</div>
-              <div className="text-[10px] text-emerald-400 font-mono mt-1 uppercase">Enterprise compliance</div>
-              <p className="text-xs text-slate-400 mt-3 font-light leading-relaxed">
-                Fast processing engines, customized ledger billings, SAMA licensed, PCI-DSS certified inside medical practices.
-              </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">WhatsApp</div>
+                <div className="text-[9px] text-emerald-400 font-mono uppercase mt-0.5">Two-way chat</div>
+              </div>
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">Instagram</div>
+                <div className="text-[9px] text-sky-400 font-mono uppercase mt-0.5">Direct Ads sync</div>
+              </div>
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">Snapchat</div>
+                <div className="text-[9px] text-amber-400 font-mono uppercase mt-0.5">Pixel tracking</div>
+              </div>
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">TikTok</div>
+                <div className="text-[9px] text-rose-400 font-mono uppercase mt-0.5">Lead forms</div>
+              </div>
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">Facebook</div>
+                <div className="text-[9px] text-blue-400 font-mono uppercase mt-0.5">Messenger bot</div>
+              </div>
+              <div className="p-4 bg-slate-900/40 border border-slate-900 rounded-xl text-center">
+                <div className="font-bold text-white text-sm font-display">X (Twitter)</div>
+                <div className="text-[9px] text-slate-400 font-mono uppercase mt-0.5">DM responder</div>
+              </div>
             </div>
           </div>
+
+          {/* Row 3: Saudi Clinic CRMs */}
+          <div>
+            <div className="max-w-3xl mb-8">
+              <span className="text-xs font-semibold tracking-wider text-purple-400 uppercase bg-purple-500/10 border border-purple-400/20 px-3 py-1 rounded-full font-mono">
+                CRM INTEGRATIONS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 font-display text-white">
+                Live Sync with Common Saudi Medical CRMs
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">Odoo Health</div>
+                <div className="text-[10px] text-purple-400 font-mono mt-1 uppercase">Custom ERP Sync</div>
+                <p className="text-xs text-slate-400 mt-2 font-light leading-relaxed">
+                  Highly popular ERP system customized for Saudi medical centers. Real-time patient & billing sync.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">Vezeeta</div>
+                <div className="text-[10px] text-purple-400 font-mono mt-1 uppercase">Directory Booking</div>
+                <p className="text-xs text-slate-400 mt-2 font-light leading-relaxed">
+                  Middle East standard patient booking directory. Automated calendar sync prevents booking collisions.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">Dentasoft</div>
+                <div className="text-[10px] text-purple-400 font-mono mt-1 uppercase">Specialist Dental CRM</div>
+                <p className="text-xs text-slate-400 mt-2 font-light leading-relaxed">
+                  Riyadh dental clinic specific CRM. Syncs clinical charting, appointments, and lab orders.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">Cloud Clinic</div>
+                <div className="text-[10px] text-purple-400 font-mono mt-1 uppercase">Localized SaaS</div>
+                <p className="text-xs text-slate-400 mt-2 font-light leading-relaxed">
+                  KSA cloud-hosted clinical record management system. Fully integrated patient charts & invoices.
+                </p>
+              </div>
+
+              <div className="p-6 bg-slate-900/40 border border-slate-900 rounded-xl">
+                <div className="font-bold text-white text-base font-display">Salesforce Health</div>
+                <div className="text-[10px] text-purple-400 font-mono mt-1 uppercase">Enterprise groups</div>
+                <p className="text-xs text-slate-400 mt-2 font-light leading-relaxed">
+                  Tailored for large multi-franchise groups in Saudi Arabia. Enterprise patient file synchronization.
+                </p>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
       )}
