@@ -402,10 +402,10 @@ export default function HakeemAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="mb-4 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[600px] h-[80vh]"
+            className="mb-4 w-80 sm:w-96 crystal-panel rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[600px] h-[80vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-3 bg-teal-600 dark:bg-teal-800 text-white">
+            <div className="flex items-center justify-between p-3 bg-teal-600 dark:bg-teal-800 !text-white">
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <HakeemVideoAvatar emotion={emotionState} size={64} />
@@ -416,13 +416,13 @@ export default function HakeemAssistant() {
                   )}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm">Hakeem AI</h3>
-                  <p className="text-xs text-teal-100">ClinicFlow Virtual Assistant</p>
+                  <h3 className="font-semibold text-sm !text-white">Hakeem AI</h3>
+                  <p className="text-xs !text-white/80">ClinicFlow Virtual Assistant</p>
                 </div>
               </div>
               <button
                 onClick={() => { setIsOpen(false); setEmotionState('neutral'); }}
-                className="p-1 hover:bg-white/20 rounded-full transition-colors"
+                className="p-1 hover:bg-white/20 rounded-full transition-colors cursor-pointer !text-white"
                 aria-label="Close chat"
               >
                 <X className="w-5 h-5" />
@@ -430,7 +430,7 @@ export default function HakeemAssistant() {
             </div>
 
             {/* Chat Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-950">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-transparent">
               {messages.map((msg, index) => (
                 <div
                   key={index}
@@ -475,8 +475,8 @@ export default function HakeemAssistant() {
                   ) : (
                     <div className={`whitespace-pre-wrap max-w-[85%] rounded-2xl p-3 text-sm ${
                       msg.role === 'user'
-                        ? 'bg-blue-600 text-white rounded-tr-sm'
-                        : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 shadow-sm border border-slate-100 dark:border-slate-700 rounded-tl-sm'
+                        ? 'bg-gradient-to-r from-teal-600 to-sky-650 text-white rounded-tr-sm shadow-md shadow-teal-500/10 border border-teal-500/20'
+                        : 'crystal-card text-slate-800 dark:text-slate-200 rounded-tl-sm'
                     }`}>
                       {msg.content}
                     </div>
@@ -485,7 +485,7 @@ export default function HakeemAssistant() {
               ))}
               {isThinking && (
                 <div className="flex justify-start">
-                  <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-sm shadow-sm border border-slate-100 dark:border-slate-700 flex gap-1">
+                  <div className="crystal-card p-3 rounded-2xl rounded-tl-sm flex gap-1">
                     <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-teal-500 rounded-full" />
                     <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-2 h-2 bg-teal-500 rounded-full" />
                     <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-2 h-2 bg-teal-500 rounded-full" />
@@ -496,20 +496,20 @@ export default function HakeemAssistant() {
             </div>
 
             {/* Input Area */}
-            <form onSubmit={handleSendMessage} className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+            <form onSubmit={handleSendMessage} className="p-3 bg-transparent border-t border-slate-200/20 dark:border-slate-800/20 flex gap-2">
               <input
                 type="text"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 placeholder="Ask Hakeem..."
-                className="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-800 border-transparent focus:border-teal-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-0 rounded-full text-sm outline-none transition-all dark:text-white"
+                className="flex-1 px-4 py-2 crystal-input rounded-full text-sm outline-none transition-all"
                 disabled={isThinking}
                 autoFocus
               />
               <button
                 type="submit"
                 disabled={!inputMessage.trim() || isThinking}
-                className="p-2 rounded-full bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 transition-colors"
+                className="p-2 rounded-full bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 transition-colors cursor-pointer"
               >
                 <Send className="w-5 h-5" />
               </button>

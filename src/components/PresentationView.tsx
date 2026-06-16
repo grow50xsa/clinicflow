@@ -265,34 +265,34 @@ export default function PresentationView({
     }`}>
       {/* Email capture modal for Launch flow */}
       {showEmailModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-md p-6 bg-slate-900 border border-slate-800 rounded-xl">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="w-full max-w-md p-6 crystal-panel rounded-xl">
             {!showDetailsForm ? (
               <form onSubmit={submitEmail} className="flex flex-col gap-4">
                 <h3 className="text-xl font-bold">Quick before you try the demo</h3>
-                <p className="text-sm text-slate-400">Enter your email to join the waitlist and launch the interactive demo.</p>
+                <p className="text-sm text-slate-450 dark:text-slate-400">Enter your email to join the waitlist and launch the interactive demo.</p>
                 <input
                   autoFocus
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none"
+                  className="w-full px-4 py-3 rounded-lg crystal-input text-white focus:outline-none"
                 />
                 <div className="flex items-center justify-end gap-2">
-                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60">Cancel</button>
-                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold">Continue</button>
+                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60 font-semibold cursor-pointer">Cancel</button>
+                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold cursor-pointer">Continue</button>
                 </div>
               </form>
             ) : (
               <form onSubmit={submitDetailsAndEnter} className="flex flex-col gap-4">
                 <h3 className="text-xl font-bold">Welcome Back!</h3>
-                <p className="text-sm text-slate-400">We found your email. Please confirm your clinic name, your name, and phone to complete your waitlist profile.</p>
-                <input value={detailClinicName} onChange={(e) => setDetailClinicName(e.target.value)} placeholder="Clinic / Specialty" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
-                <input value={detailName} onChange={(e) => setDetailName(e.target.value)} placeholder="Your name" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
-                <input value={detailPhone} onChange={(e) => setDetailPhone(e.target.value)} placeholder="Phone (WhatsApp)" className="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none" />
+                <p className="text-sm text-slate-450 dark:text-slate-400">We found your email. Please confirm your clinic name, your name, and phone to complete your waitlist profile.</p>
+                <input value={detailClinicName} onChange={(e) => setDetailClinicName(e.target.value)} placeholder="Clinic / Specialty" className="w-full px-4 py-3 rounded-lg crystal-input text-white focus:outline-none" />
+                <input value={detailName} onChange={(e) => setDetailName(e.target.value)} placeholder="Your name" className="w-full px-4 py-3 rounded-lg crystal-input text-white focus:outline-none" />
+                <input value={detailPhone} onChange={(e) => setDetailPhone(e.target.value)} placeholder="Phone (WhatsApp)" className="w-full px-4 py-3 rounded-lg crystal-input text-white focus:outline-none" />
                 <div className="flex items-center justify-end gap-2">
-                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60">Skip</button>
-                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold">Save & Launch Demo</button>
+                  <button type="button" onClick={() => setShowEmailModal(false)} className="px-4 py-2 rounded bg-slate-700/60 font-semibold cursor-pointer">Skip</button>
+                  <button type="submit" className="px-4 py-2 rounded bg-emerald-500 text-slate-900 font-semibold cursor-pointer">Save & Launch Demo</button>
                 </div>
               </form>
             )}
@@ -301,11 +301,7 @@ export default function PresentationView({
       )}
       
       {/* Top Sticky Header */}
-      <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-200 ${
-        theme === 'dark' 
-          ? 'bg-slate-950/80 border-slate-800' 
-          : 'bg-white/80 border-slate-200 shadow-sm'
-      }`}>
+      <header className="sticky top-0 z-50 crystal-header transition-all duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button 

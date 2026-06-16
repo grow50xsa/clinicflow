@@ -566,10 +566,10 @@ export default function CrmDashboardView({
   const NavButton = ({ tab, icon: Icon, label, badge, badgeColor = 'slate', extraOnClick }: { tab: DashboardTab; icon: any; label: string; badge?: string | number; badgeColor?: string; extraOnClick?: () => void }) => (
     <button
       onClick={() => { setActiveTab(tab); if (extraOnClick) extraOnClick(); }}
-      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-medium tracking-wide transition-all cursor-pointer ${
+      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold tracking-wide transition-all duration-200 ease-out cursor-pointer hover:translate-x-0.5 ${
         activeTab === tab
-          ? 'bg-teal-600 text-white font-semibold shadow-sm'
-          : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 border border-transparent'
+          ? 'bg-teal-600/90 text-white shadow-md shadow-teal-500/10 border border-teal-500/20'
+          : 'text-slate-350 hover:bg-white/5 hover:text-white border border-transparent'
       }`}
     >
       <span className="flex items-center gap-2.5">
@@ -600,7 +600,7 @@ export default function CrmDashboardView({
       
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <header className={`border-b shrink-0 sticky top-0 z-40 transition-all duration-200 ${theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+      <header className="crystal-header shrink-0 sticky top-0 z-40 transition-all duration-200">
         <div className="max-w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
 
           <button type="button" onClick={onExitDemo} className="flex flex-col text-left font-display hover:opacity-80 transition-opacity cursor-pointer shrink-0">
@@ -660,7 +660,7 @@ export default function CrmDashboardView({
       <div className="flex-1 flex flex-col lg:flex-row relative overflow-hidden">
 
         {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
-        <nav className="w-full lg:w-64 bg-slate-900 shrink-0 border-r border-slate-800 p-4 flex flex-col gap-4 text-slate-300 overflow-y-auto">
+        <nav className="crystal-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col gap-4 text-slate-300 overflow-y-auto z-10">
 
           {/* MY DASHBOARD */}
           <div className="space-y-1">
@@ -682,7 +682,7 @@ export default function CrmDashboardView({
           </div>
 
           {/* Compliance box */}
-          <div className={`p-3.5 rounded-2xl border text-[10px] space-y-1 mt-2 ${theme === 'dark' ? 'bg-slate-800/70 border-slate-700/60' : 'bg-slate-100 border-slate-200'}`}>
+          <div className={`p-3.5 rounded-2xl border text-[10px] space-y-1 mt-2 crystal-badge ${theme === 'dark' ? 'bg-slate-800/70 border-slate-700/60' : 'bg-slate-100 border-slate-200'}`}>
             <div className={`font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>
               <ShieldCheck className={`w-3 h-3 ${theme === 'dark' ? 'text-teal-400' : 'text-teal-600'}`} />
               Saudi PDPL Compliant
@@ -692,11 +692,16 @@ export default function CrmDashboardView({
         </nav>
 
         {/* ── Content Pane ─────────────────────────────────────────────────────── */}
-        <main className={`flex-1 overflow-y-auto p-6 lg:p-8 transition-colors duration-200 ${theme === 'dark' ? 'bg-slate-950' : 'bg-slate-50'}`}>
+        <main className={`flex-1 overflow-y-auto p-6 lg:p-8 transition-colors duration-200 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-slate-50'}`}>
+          {/* Ambient Glowing Orbs */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+            <div className="crystal-orb w-96 h-96 -top-20 -left-20 bg-teal-500/10 dark:bg-teal-500/5" />
+            <div className="crystal-orb w-80 h-80 top-1/2 right-10 bg-cyan-500/10 dark:bg-cyan-500/5" style={{ animationDelay: '-5s' }} />
+          </div>
 
           {/* Role context bar */}
           {activeTab !== 'help' && (
-            <div className={`mb-6 rounded-2xl border p-4 shadow-sm ${theme === 'dark' ? 'border-teal-800/50 bg-teal-900/20' : 'border-teal-100 bg-teal-50/80'}`}>
+            <div className={`mb-6 rounded-2xl border p-4 shadow-sm relative z-10 crystal-panel ${theme === 'dark' ? 'border-teal-800/50' : 'border-teal-100 bg-teal-50/80'}`}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className={`text-[10px] font-bold uppercase tracking-widest ${theme === 'dark' ? 'text-teal-400' : 'text-teal-700'}`}>Current demo role</div>
